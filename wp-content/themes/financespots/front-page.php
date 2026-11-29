@@ -263,7 +263,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                 <span class="accent">AI Financial Advisor</span>
             </h2>
             <p class="fs-ai-promo__desc">
-                One dashboard that analyzes your complete financial life -- budget, debt, investments, taxes, retirement, and net worth. All powered by real AI, completely free. Built by Abdul Rahman for FinanceSpots.
+                One dashboard that analyzes your complete financial life -- budget, debt, investments, taxes, retirement, and net worth. All powered by real AI, completely free. Reviewed by Keira Lake for FinanceSpots.
             </p>
             <div class="fs-ai-promo__features">
                 <div class="fs-ai-promo__feature">
