@@ -263,7 +263,7 @@ $faqs = ! $pro_open ? [
         <div class="container">
             <div class="fsp-cta__inner">
 <h2><?php echo $pro_open ? 'Ready to Go PRO?' : 'Ready to run the numbers?'; ?></h2>
-                <p>Use FinanceSpots PRO to go further with your financial planning.</p>
+                <p><?php echo $pro_open ? 'Use FinanceSpots PRO to go further with your financial planning.' : 'Every calculator is free -- no account, no paywall.'; ?></p>
 <?php if ( ! $pro_open ) : ?>
 <a href="<?php echo esc_url( home_url( '/all-tools/' ) ); ?>" class="fsp-cta__btn">Browse free calculators &#x2192;</a>
 <?php elseif(!$is_pro): ?>

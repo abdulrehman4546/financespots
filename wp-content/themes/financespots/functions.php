@@ -4993,3 +4993,28 @@ add_action( 'init', function () {
     update_post_meta( 634, 'rank_math_twitter_description', $desc );
     update_option( 'fs_post634_seo_v1', true );
 }, 50 );
+
+/* One-off: fix Contact page meta description that said "within 24 hours"
+   while the page itself says "within two business days" -- AdSense flagged
+   the mismatch as a trust/consistency issue. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_page193_seo_v1' ) ) return;
+    $desc = 'Have a question or suggestion? Contact the FinanceSpots team. We respond within two business days.';
+    update_post_meta( 193, 'rank_math_description',       $desc );
+    update_post_meta( 193, 'rank_math_og_description',    $desc );
+    update_post_meta( 193, 'rank_math_twitter_description', $desc );
+    update_option( 'fs_page193_seo_v1', true );
+}, 50 );
+
+/* One-off: noindex off-niche/low-value crypto tool pages flagged in the
+   AdSense low-value-content audit (Nov 2026) -- generic converters/off-topic
+   speculative tools that dilute the site's personal-finance topical focus
+   and add no unique value over existing exchange/aggregator sites. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_offniche_noindex_v1' ) ) return;
+    $ids = [ 121, 117, 120, 123, 92 ]; // nft-roi, mining-profitability, gas-fee, crypto-converter, live-currency-converter
+    foreach ( $ids as $id ) {
+        update_post_meta( $id, 'rank_math_robots', [ 'noindex' ] );
+    }
+    update_option( 'fs_offniche_noindex_v1', true );
+}, 50 );
