@@ -121,6 +121,25 @@ get_header();
                 </div>
             </div>
 
+            <?php
+            /* Reviewer box: Keira Lake (user ID 5) reviews the numeric worked
+               examples for accuracy -- shown on every post for a real second-person
+               E-E-A-T signal, separate from the post's listed author. */
+            $fs_reviewer = get_userdata( 5 );
+            if ( $fs_reviewer && (int) get_the_author_meta( 'ID' ) !== 5 ) :
+            ?>
+            <div class="fs-author-box" style="margin-top:14px;">
+                <div class="fs-author-box__avatar">
+                    <?php echo get_avatar( 5, 80, '', $fs_reviewer->display_name, [ 'class' => 'fs-author-box__avatar-img' ] ); ?>
+                </div>
+                <div class="fs-author-box__info">
+                    <span class="fs-author-box__by"><?php esc_html_e( 'Reviewed for accuracy by', 'financespots' ); ?></span>
+                    <h3 class="fs-author-box__name"><?php echo esc_html( $fs_reviewer->display_name ); ?></h3>
+                    <p class="fs-author-box__bio"><?php echo esc_html( $fs_reviewer->description ); ?></p>
+                </div>
+            </div>
+            <?php endif; ?>
+
             <!-- Related Posts (topic cluster) -->
             <?php
             $fs_related_cats = get_the_category();
