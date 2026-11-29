@@ -3813,6 +3813,23 @@ add_action( 'init', function() {
     }
 }, 1 );
 
+/* ── 301 redirects: duplicate-content cluster consolidation (AdSense low-value-content fix) ── */
+add_action( 'init', function() {
+    if ( ! isset( $_SERVER['REQUEST_URI'] ) ) return;
+    $redirects = [
+        'tool/home-loan-calculator'                      => '/tool/mortgage-calculator/',
+        'social-security-2027-cola-chart'                => '/social-security-2027-cola-increase/',
+        'how-much-house-can-i-afford-by-salary'          => '/how-much-house-can-i-afford/',
+        'home-equity-loan-vs-heloc-vs-line-of-credit'    => '/home-equity-loan-guide/',
+        'tool/va-loan-calculator'                        => '/tool/va-loan-funding-fee-calculator/',
+    ];
+    $path = trim( parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' );
+    if ( isset( $redirects[ $path ] ) ) {
+        wp_redirect( home_url( $redirects[ $path ] ), 301 );
+        exit;
+    }
+}, 1 );
+
 /* ── Permanently block feed/search URLs from Rank Math sitemap ── */
 add_filter( 'rank_math/sitemap/entry', function( $url_data ) {
     if ( ! isset( $url_data['loc'] ) ) return $url_data;

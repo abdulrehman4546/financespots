@@ -72,6 +72,8 @@ function fs_tool_content_data() {
             [ 'Is it better to put 20% down?', 'A 20% down payment avoids PMI and lowers the monthly payment, but it is not required. Many buyers put down less to keep savings for repairs and emergencies. Compare the PMI cost against the benefit of keeping cash on hand.' ],
             [ 'Do extra payments really save money?', 'Yes. Extra principal reduces the balance that accrues interest. On a $320,000, 7%, 30-year loan, an extra $200 a month saves about $118,972 in interest and removes roughly 6 years 9 months from the loan.' ],
             [ 'What is a good mortgage rate right now?', 'Rates change weekly. The Freddie Mac 30-year fixed average crossed 7% in late September 2026, while 15-year rates run lower. Your rate depends on credit score, down payment, loan type and points, so get quotes from at least three lenders.' ],
+            [ 'Is a "home loan calculator" different from a "mortgage calculator"?', 'No — they calculate the same math. "Home loan" and "mortgage" are different names for the same product, and this calculator covers both terms.' ],
+            [ 'Does this calculator work for an adjustable-rate mortgage (ARM)?', 'This calculator assumes a fixed rate for the life of the loan. For an ARM, run the numbers once with the introductory rate and again with a higher rate you could see after the first reset, so you budget for both scenarios instead of only the best case.' ],
         ],
         'sources'   => [
             [ 'Freddie Mac Primary Mortgage Market Survey (weekly rates)', 'https://www.freddiemac.com/pmms' ],
