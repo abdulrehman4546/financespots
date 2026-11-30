@@ -5035,3 +5035,18 @@ add_action( 'init', function () {
     }
     update_option( 'fs_offniche_noindex_v1', true );
 }, 50 );
+
+/* One-off: shorten rank_math title for how-does-cosmos-staking-work (ID 643) --
+   the 52-char title + brand suffix would truncate in the SERP. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_post643_seo_v1' ) ) return;
+    $title = 'Cosmos Staking: The 21-Day Wait | FinanceSpots';
+    $desc  = "Cosmos (ATOM) staking rewards are quoted anywhere from 15% to 22% depending on the source -- here's why, plus the 21-day unbonding period everyone glosses over.";
+    update_post_meta( 643, 'rank_math_title',             $title );
+    update_post_meta( 643, 'rank_math_description',       $desc );
+    update_post_meta( 643, 'rank_math_og_title',          $title );
+    update_post_meta( 643, 'rank_math_og_description',    $desc );
+    update_post_meta( 643, 'rank_math_twitter_title',     $title );
+    update_post_meta( 643, 'rank_math_twitter_description', $desc );
+    update_option( 'fs_post643_seo_v1', true );
+}, 50 );
