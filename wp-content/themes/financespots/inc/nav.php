@@ -50,6 +50,7 @@ function fs_nav_groups() {
             [ 'NFT ROI Calculator', 'nft-roi-calculator' ], [ 'Mining Profitability', 'mining-profitability-calculator' ],
             [ 'Cardano Staking Calculator', 'cardano-staking-calculator' ],
             [ 'Polkadot Staking Calculator', 'polkadot-staking-calculator' ],
+            [ 'Cosmos Staking Calculator', 'cosmos-staking-calculator' ],
         ] ],
     ];
 }

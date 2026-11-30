@@ -2063,3 +2063,76 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <?php }
+
+/* ─────────────────────────────────────────────
+   COSMOS (ATOM) STAKING CALCULATOR
+───────────────────────────────────────────── */
+function fs_calc2_cosmos_staking() { ?>
+<div class="fsc-wrap" id="fs-atom">
+<div class="fsc-grid">
+  <div class="fsc-inputs">
+    <?php fsl_field( 'atom-amount', 'ATOM you plan to stake', 100, [ 'min' => 0, 'step' => 1, 'hint' => 'The Cosmos Hub has no fixed network-wide minimum delegation to a validator -- the practical floor is effectively 1 ATOM. (Some validators that are not in the active set may require a larger amount to join, but for delegating to any already-active validator, small amounts work.)' ] ); ?>
+    <?php fsl_field( 'atom-rate', 'Expected annual reward rate (%)', 18, [ 'min' => 0, 'max' => 40, 'step' => 0.1, 'hint' => 'ATOM\'s staking reward is inflation-driven and moves with the bonded ratio (how much of total supply is staked). Sources disagree a lot right now: Staking Rewards shows ~19.5% live, Solva and Everstake show ~15.6%-15.9%, and OneKey (Aug 2026) frames the underlying issuance as an ~8%-14% gross inflation rate. The gap is mostly because each source snapshots a different bonded ratio and time window, and some quote gross inflation while others quote a blended reward-rate estimate. Edit this field to match a live figure from your validator or wallet.' ] ); ?>
+    <?php fsl_field( 'atom-fee', 'Validator commission (%)', 5, [ 'min' => 0, 'max' => 50, 'step' => 0.5, 'hint' => 'Every Cosmos Hub validator sets its own commission (a rate and a hard max fixed at validator creation) -- 5% is a common starting point, but it ranges from 0% to 20%+ depending on the validator. Check your specific validator\'s current rate before relying on this.' ] ); ?>
+    <?php fsl_field( 'atom-price', 'ATOM price today ($ per ATOM)', 4, [ 'min' => 0, 'step' => 0.01 ] ); ?>
+    <?php fsl_field( 'atom-months', 'Staking period (months)', 12, [ 'min' => 1, 'max' => 120, 'step' => 1 ] ); ?>
+    <button type="button" class="fsc-btn" id="atom-go">Calculate Staking Rewards</button>
+    <p class="fsl-error" id="atom-err" role="alert" style="display:none"></p>
+  </div>
+  <div>
+    <div class="fsc-results" id="atom-results" style="display:none" aria-live="polite">
+      <?php
+      fsl_card( 'atom-rewards', 'Estimated ATOM rewards', 'primary' );
+      fsl_card( 'atom-rewards-usd', 'Rewards in USD (at today\'s price)' );
+      fsl_card( 'atom-eff-apy', 'Effective APY after commission', 'gold' );
+      fsl_card( 'atom-final-atom', 'Your ATOM balance at the end' );
+      ?>
+    </div>
+    <div class="fsc-result-card fsc-result-card--secondary" id="atom-unbond-card" style="display:none;margin-top:1rem;border:2px solid #F59E0B">
+      <div class="fsc-result-label">⚠️ Unbonding period if you stop staking</div>
+      <div class="fsc-result-value" id="atom-unbond-value">21 days</div>
+    </div>
+    <p class="fsl-note" id="atom-note"></p>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=FSL.num, M=FSL.money;
+  var UNBONDING_DAYS = 21; /* Cosmos Hub's unbonding period is a fixed 21 days -- one of the longest of any major proof-of-stake network */
+
+  function calc(){
+    var atom=$('atom-amount'), rate=$('atom-rate')/100, fee=$('atom-fee')/100, price=$('atom-price'), months=$('atom-months');
+    if(!FSL.valid(atom>0,'atom-err','Enter the amount of ATOM you plan to stake.'))return;
+    var years = months/12;
+    var netAnnualRate = Math.max(rate*(1-fee),0);
+    /* Cosmos Hub rewards accrue continuously and most wallets/validators
+       auto-compound them by default (restaking is common), but plenty of
+       delegators claim rewards manually and let them sit unstaked. This
+       calculator uses simple (non-compounding) interest as a conservative,
+       realistic default -- if you auto-compound, your real total runs a
+       little higher than this estimate. */
+    var rewardsAtom = atom*netAnnualRate*years;
+    var finalAtom = atom+rewardsAtom;
+    var effApy = netAnnualRate*100;
+
+    FSL.set('atom-rewards', rewardsAtom.toFixed(3)+' ATOM');
+    FSL.set('atom-rewards-usd', M(rewardsAtom*price));
+    FSL.set('atom-eff-apy', FSL.pct(effApy,2));
+    FSL.set('atom-final-atom', finalAtom.toFixed(3)+' ATOM ('+M(finalAtom*price)+')');
+    FSL.show('atom-results','grid');
+    FSL.el('atom-unbond-card').style.display='block';
+
+    var n=[];
+    n.push('This assumes a steady '+(rate*100)+'% gross annual reward rate and a '+(fee*100)+'% validator commission, giving a net rate of about '+FSL.pct(netAnnualRate*100,2)+' a year.');
+    n.push('ATOM\'s reward rate is not fixed -- it is inflation-driven and moves with the bonded ratio (the share of total ATOM supply currently staked). Sources disagree right now: some live trackers show figures near 19%-20%, others nearer 15%-16%, and a separate inflation-only estimate puts the gross issuance rate closer to 8%-14% -- the gap comes mostly from different bonded-ratio snapshots and whether gross inflation or a blended reward estimate is being quoted. Treat the number above as editable and check a live source before relying on it.');
+    n.push('Unlike some proof-of-stake chains, Cosmos Hub delegators commonly have rewards auto-compounded by their wallet or restaking tool, but this calculator uses simple (non-compounding) interest as a conservative baseline -- your real total may run a bit higher if you auto-compound.');
+    n.push('There is no fixed network-wide minimum delegation on the Cosmos Hub -- you can delegate to any already-active validator with a very small amount of ATOM. (A validator trying to join the active set may itself need a much larger total delegation, but that is a different number from what you, as a delegator, need to stake.)');
+    n.push('The 21-day unbonding period above applies once you decide to stop staking and want your ATOM back -- your ATOM earns nothing during those 21 days, and you cannot cancel or speed up the wait once it starts. Plan around this before you commit funds you might need on short notice.');
+    FSL.set('atom-note', n.join(' '));
+  }
+  FSL.el('atom-go').addEventListener('click',calc); FSL.bind('fs-atom',calc);
+  calc();
+});
+</script>
+<?php }
