@@ -286,7 +286,7 @@ function fs_add_schema_markup() {
             '@context'    => 'https://schema.org',
             '@type'       => 'AboutPage',
             'name'        => 'About FinanceSpots',
-            'description' => 'FinanceSpots is a free platform built by Abdul to give everyone access to professional-grade financial tools and education.',
+            'description' => 'FinanceSpots is a free platform built by Keira Lake to give everyone access to professional-grade financial tools and education.',
             'url'         => home_url('/about/'),
             'mainEntity'  => [
                 '@type'  => 'Organization',
@@ -1664,7 +1664,7 @@ function fs_main_pages_seo() {
         ],
         'about'      => [
             'title' => 'About FinanceSpots -- Free Finance Tools Built for Everyone',
-            'desc'  => 'FinanceSpots was built by Abdul to make professional-grade financial tools free and accessible to everyone. Learn about our mission, tools and team.',
+            'desc'  => 'FinanceSpots was built by Keira Lake to make professional-grade financial tools free and accessible to everyone. Learn about our mission, tools and team.',
             'kw'    => 'about financespots',
         ],
         'contact'    => [
@@ -3412,7 +3412,7 @@ function fs_ai_chat_handler() {
     $body = wp_json_encode( [
         'model'      => 'claude-haiku-4-5-20261001',
         'max_tokens' => 400,
-        'system'     => 'You are an expert personal finance advisor for FinanceSpots.com, a free financial tools website owned by Abdul. Give concise, actionable, and accurate financial advice. Focus on: budgeting, saving, investing, debt payoff, taxes, retirement, and emergency funds. Use US context (2026 tax laws). Keep answers under 120 words. Do not give legal advice. Start responses with a relevant emoji.',
+        'system'     => 'You are an expert personal finance advisor for FinanceSpots.com, a free financial tools website owned by Keira Lake. Give concise, actionable, and accurate financial advice. Focus on: budgeting, saving, investing, debt payoff, taxes, retirement, and emergency funds. Use US context (2026 tax laws). Keep answers under 120 words. Do not give legal advice. Start responses with a relevant emoji.',
         'messages'   => [
             [ 'role' => 'user', 'content' => $message ],
         ],

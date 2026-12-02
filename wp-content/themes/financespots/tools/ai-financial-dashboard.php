@@ -155,7 +155,7 @@ body{background:var(--ai-dark);color:var(--ai-text);font-family:-apple-system,Bl
   <div class="ai-nav__logo">&#9889; FinanceSpots AI</div>
   <div class="ai-nav__title" style="display:flex;align-items:center;gap:.5rem">
     <span>AI Financial Dashboard</span>
-    <span style="font-size:.7rem;color:#64748B;">by Abdul Rahman</span>
+    <span style="font-size:.7rem;color:#64748B;">by Keira Lake</span>
   </div>
   <div style="display:flex;align-items:center;gap:.75rem">
     <a href="<?php echo esc_url( home_url('/') ); ?>" style="color:#94A3B8;font-size:.78rem;text-decoration:none;font-weight:600;">&#x2190; Home</a>
