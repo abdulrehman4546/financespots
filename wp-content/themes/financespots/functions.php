@@ -5170,3 +5170,14 @@ EOT;
 
     update_option( 'fs_usdpkr_pilot_v1', true );
 }, 55 );
+
+/* Flush the Rank Math sitemap cache once so the new USD/PKR pilot pages
+   show up immediately instead of waiting for the cache to expire. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_usdpkr_pilot_sitemap_flush_v1' ) ) return;
+    delete_transient( 'rank_math_sitemap_cache' );
+    do_action( 'rank_math/sitemap/clear_cache' );
+    $sitemap_url = home_url( '/sitemap_index.xml' );
+    wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( $sitemap_url ), [ 'timeout' => 5, 'blocking' => false ] );
+    update_option( 'fs_usdpkr_pilot_sitemap_flush_v1', true );
+}, 56 );
