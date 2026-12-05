@@ -2136,3 +2136,143 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <?php }
+
+/* ─────────────────────────────────────────────
+   USD <-> PKR CURRENCY CONVERTER (pilot: single corridor,
+   shared by the main converter page and the fixed-amount
+   landing pages -- each page just has a different default
+   amount/direction, detected from its own slug). Live rate
+   comes from the free open.er-api.com endpoint, fetched
+   client-side (no API key, no server round-trip, consistent
+   with the "calculator runs in your browser" privacy claim).
+───────────────────────────────────────────── */
+function fs_calc2_usd_pkr_converter() {
+    $slug = get_post() ? get_post()->post_name : '';
+    $defaults = [
+        'usd-to-pkr-converter' => [ 'amt' => 100,  'dir' => 'usd2pkr' ],
+        'pkr-to-usd-converter' => [ 'amt' => 10000, 'dir' => 'pkr2usd' ],
+        '100-usd-to-pkr'       => [ 'amt' => 100,  'dir' => 'usd2pkr' ],
+        '200-usd-to-pkr'       => [ 'amt' => 200,  'dir' => 'usd2pkr' ],
+        '500-usd-to-pkr'       => [ 'amt' => 500,  'dir' => 'usd2pkr' ],
+        '1000-usd-to-pkr'      => [ 'amt' => 1000, 'dir' => 'usd2pkr' ],
+        '2000-usd-to-pkr'      => [ 'amt' => 2000, 'dir' => 'usd2pkr' ],
+        '5000-usd-to-pkr'      => [ 'amt' => 5000, 'dir' => 'usd2pkr' ],
+    ];
+    $d = $defaults[ $slug ] ?? [ 'amt' => 100, 'dir' => 'usd2pkr' ];
+
+    /* Browse box: every page in this pilot corridor links to every other
+       one, plus the companion blog -- strong internal linking, and each
+       link is also a plain-text filterable list (the "search bar" ask). */
+    $pages = [
+        [ 'usd-to-pkr-converter', 'USD to PKR Converter (any amount)' ],
+        [ 'pkr-to-usd-converter', 'PKR to USD Converter (any amount)' ],
+        [ '100-usd-to-pkr',  '100 USD to PKR' ],
+        [ '200-usd-to-pkr',  '200 USD to PKR' ],
+        [ '500-usd-to-pkr',  '500 USD to PKR' ],
+        [ '1000-usd-to-pkr', '1,000 USD to PKR' ],
+        [ '2000-usd-to-pkr', '2,000 USD to PKR' ],
+        [ '5000-usd-to-pkr', '5,000 USD to PKR' ],
+    ];
+    ?>
+<div class="fsc-wrap" id="fs-usdpkr">
+<div class="fsc-grid">
+  <div class="fsc-inputs">
+    <div class="fsc-field" id="fx-swap-row" style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+      <span id="fx-from-label" style="font-weight:700;">US Dollar (USD)</span>
+      <button type="button" id="fx-swap-btn" class="fsc-btn" style="padding:6px 12px;font-size:.85rem;" aria-label="Swap currencies">&#8646; Swap</button>
+      <span id="fx-to-label" style="font-weight:700;">Pakistani Rupee (PKR)</span>
+    </div>
+    <?php fsl_field( 'fx-amount', 'Amount to convert', $d['amt'], [ 'min' => 0, 'step' => 'any' ] ); ?>
+    <button type="button" class="fsc-btn" id="fx-go">Convert</button>
+    <p class="fsl-error" id="fx-err" role="alert" style="display:none"></p>
+    <p class="fsl-note" id="fx-rate-note" style="font-size:.82rem;color:#64748B;"></p>
+  </div>
+  <div>
+    <div class="fsc-results" id="fx-results" style="display:none" aria-live="polite">
+      <?php
+      fsl_card( 'fx-result', 'Converted amount', 'primary' );
+      fsl_card( 'fx-rate', 'Current exchange rate', 'gold' );
+      fsl_card( 'fx-inverse', 'Inverse rate' );
+      ?>
+    </div>
+    <p class="fsl-note" id="fx-note"></p>
+  </div>
+</div>
+
+<div style="margin-top:28px;background:#131929;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px 24px;">
+  <h3 style="font-size:.95rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin:0 0 14px;">&#128269; Find Another Amount</h3>
+  <input type="text" id="fx-search" placeholder="Search e.g. 500, PKR to USD..." style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#0D1424;color:#F1F5F9;margin-bottom:14px;box-sizing:border-box;">
+  <div id="fx-link-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+    <?php foreach ( $pages as $p ) : if ( $p[0] === $slug ) continue; ?>
+    <a href="<?php echo esc_url( home_url( '/tool/' . $p[0] . '/' ) ); ?>" class="fx-pill-link" data-label="<?php echo esc_attr( strtolower( $p[1] ) ); ?>" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;"><?php echo esc_html( $p[1] ); ?></a>
+    <?php endforeach; ?>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=FSL.num;
+  var dir = '<?php echo esc_js( $d['dir'] ); ?>';
+  var rate = null; /* PKR per 1 USD, filled from the live API */
+  var fetchedAt = '';
+
+  function labelFor(dir){
+    FSL.el('fx-from-label').textContent = dir==='usd2pkr' ? 'US Dollar (USD)' : 'Pakistani Rupee (PKR)';
+    FSL.el('fx-to-label').textContent   = dir==='usd2pkr' ? 'Pakistani Rupee (PKR)' : 'US Dollar (USD)';
+  }
+  labelFor(dir);
+
+  function loadRate(cb){
+    if (rate){ cb(); return; }
+    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
+      if (j && j.result === 'success' && j.rates && j.rates.PKR){
+        rate = j.rates.PKR;
+        fetchedAt = j.time_last_update_utc || '';
+        FSL.el('fx-rate-note').textContent = 'Live mid-market rate, updated ' + (fetchedAt || 'today') + '. Banks and transfer apps add their own margin on top of this rate.';
+      }
+      cb();
+    }).catch(function(){
+      FSL.el('fx-rate-note').textContent = 'Could not load a live rate right now -- please try again in a moment.';
+      cb();
+    });
+  }
+
+  function calc(){
+    if (!rate){ loadRate(calc); return; }
+    var amt = $('fx-amount');
+    if(!FSL.valid(amt>0,'fx-err','Enter an amount greater than 0.'))return;
+    var result, rateLine, inverseLine;
+    if (dir === 'usd2pkr'){
+      result = amt * rate;
+      FSL.set('fx-result', result.toLocaleString('en-US',{maximumFractionDigits:2}) + ' PKR');
+      rateLine = '1 USD = ' + rate.toLocaleString('en-US',{maximumFractionDigits:2}) + ' PKR';
+      inverseLine = '1 PKR = ' + (1/rate).toFixed(4) + ' USD';
+    } else {
+      result = amt / rate;
+      FSL.set('fx-result', result.toLocaleString('en-US',{maximumFractionDigits:2}) + ' USD');
+      rateLine = '1 PKR = ' + (1/rate).toFixed(4) + ' USD';
+      inverseLine = '1 USD = ' + rate.toLocaleString('en-US',{maximumFractionDigits:2}) + ' PKR';
+    }
+    FSL.set('fx-rate', rateLine);
+    FSL.set('fx-inverse', inverseLine);
+    FSL.show('fx-results','grid');
+    FSL.set('fx-note','This uses the live mid-market exchange rate. Banks, money-transfer apps and cash counters add their own margin or fee on top, so the amount you actually receive through a specific service will usually be a little lower than this figure -- always check the exact rate your sender shows before confirming a transfer.');
+  }
+
+  FSL.el('fx-go').addEventListener('click', calc);
+  FSL.bind('fs-usdpkr', calc);
+  FSL.el('fx-swap-btn').addEventListener('click', function(){
+    dir = dir === 'usd2pkr' ? 'pkr2usd' : 'usd2pkr';
+    labelFor(dir);
+    calc();
+  });
+  FSL.el('fx-search').addEventListener('input', function(){
+    var q = this.value.toLowerCase();
+    document.querySelectorAll('.fx-pill-link').forEach(function(a){
+      a.style.display = a.getAttribute('data-label').indexOf(q) > -1 ? 'block' : 'none';
+    });
+  });
+  calc();
+});
+</script>
+<?php }

@@ -52,6 +52,9 @@ function fs_nav_groups() {
             [ 'Polkadot Staking Calculator', 'polkadot-staking-calculator' ],
             [ 'Cosmos Staking Calculator', 'cosmos-staking-calculator' ],
         ] ],
+        [ 'title' => 'Money Transfer & Exchange', 'cat' => 'money-transfer', 'links' => [
+            [ 'USD to PKR Converter', 'usd-to-pkr-converter' ], [ 'PKR to USD Converter', 'pkr-to-usd-converter' ],
+        ] ],
     ];
 }
 

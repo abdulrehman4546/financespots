@@ -242,5 +242,13 @@ function fs_tool_guide_map() {
         'income-tax-calculator'         => [ 'retirement-planning-how-much-need-2026', 'social-security-2027-cola-increase' ],
         'social-security-cola-calculator' => [ 'social-security-2027-cola-increase', 'retirement-planning-how-much-need-2026' ],
         'trump-account-calculator'      => [ 'trump-accounts-explained', 'index-fund-investing-beginners-guide-2026' ],
+        'usd-to-pkr-converter'          => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        'pkr-to-usd-converter'          => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        '100-usd-to-pkr'                => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        '200-usd-to-pkr'                => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        '500-usd-to-pkr'                => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        '1000-usd-to-pkr'               => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        '2000-usd-to-pkr'               => [ 'best-way-to-send-money-usa-to-pakistan' ],
+        '5000-usd-to-pkr'               => [ 'best-way-to-send-money-usa-to-pakistan' ],
     ];
 }

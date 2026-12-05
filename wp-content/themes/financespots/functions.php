@@ -5050,3 +5050,123 @@ add_action( 'init', function () {
     update_post_meta( 643, 'rank_math_twitter_description', $desc );
     update_option( 'fs_post643_seo_v1', true );
 }, 50 );
+
+/* One-off: create the USD<->PKR currency-converter pilot (8 fs_tool pages +
+   1 companion blog) -- see inc/calculators-money.php for the calculator and
+   inc/tool-content-data-14.php for the SEO content record of each page. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_usdpkr_pilot_v1' ) ) return;
+
+    $tools = [
+        'usd-to-pkr-converter' => 'USD to PKR Converter (Live Rate)',
+        'pkr-to-usd-converter' => 'PKR to USD Converter (Live Rate)',
+        '100-usd-to-pkr'       => '100 USD to PKR -- Live Conversion',
+        '200-usd-to-pkr'       => '200 USD to PKR -- Live Conversion',
+        '500-usd-to-pkr'       => '500 USD to PKR -- Live Conversion',
+        '1000-usd-to-pkr'      => '1,000 USD to PKR -- Live Conversion',
+        '2000-usd-to-pkr'      => '2,000 USD to PKR -- Live Conversion',
+        '5000-usd-to-pkr'      => '5,000 USD to PKR -- Live Conversion',
+    ];
+    $term = get_term_by( 'slug', 'currency-converters', 'fs_tool_cat' );
+    foreach ( $tools as $slug => $title ) {
+        if ( get_page_by_path( $slug, OBJECT, 'fs_tool' ) ) continue;
+        $id = wp_insert_post( [
+            'post_type' => 'fs_tool', 'post_title' => $title, 'post_name' => $slug,
+            'post_content' => '', 'post_status' => 'publish',
+        ] );
+        if ( ! $id || is_wp_error( $id ) ) continue;
+        update_post_meta( $id, '_fs_tool_type', 'simple_calc' );
+        if ( $term ) wp_set_post_terms( $id, [ $term->term_id ], 'fs_tool_cat' );
+    }
+
+    /* companion blog */
+    if ( ! get_page_by_path( 'best-way-to-send-money-usa-to-pakistan', OBJECT, 'post' ) ) {
+        $html = <<<'EOT'
+<p class="lead">If you're sending money from the United States to family in Pakistan, the advertised "0% fee" on a transfer app's homepage almost never tells you the full story. The real cost of a remittance is usually hidden in the exchange rate, not the fee line -- and that's the part most people never check.</p>
+
+<h2>The two costs that actually matter</h2>
+<p>Every way of sending money from the US to Pakistan -- a bank wire, a transfer app, or an in-person exchange counter -- combines two separate costs:</p>
+<ul>
+<li><strong>A flat or percentage fee</strong>, which is the number most services advertise up front.</li>
+<li><strong>An exchange-rate margin</strong>, which is the gap between the real mid-market exchange rate (the rate banks use between themselves) and the rate you're actually offered. This margin is rarely advertised clearly, and for many services it's the bigger cost of the two.</li>
+</ul>
+<p>A transfer that says "no fee" can still cost you more than one that charges a small flat fee, if its exchange-rate margin is wide enough. The only way to compare fairly is to check the mid-market rate first, then see how far below it a specific sender's quote falls.</p>
+
+<div class="fs-quick-answer" style="margin:24px 0;padding:16px 20px;border-left:4px solid #10B981;background:rgba(16,185,129,.08);border-radius:8px;line-height:1.65"><strong>Quick answer:</strong> Use our <a href="/tool/usd-to-pkr-converter/">live USD to PKR converter</a> to see today's real mid-market rate first. Then compare that benchmark against the exact rate and fee your bank, app or exchange counter quotes -- the gap between the two numbers is the service's true cost to you.</div>
+
+<h2>How to compare senders in three steps</h2>
+<ol>
+<li><strong>Check the live mid-market rate.</strong> Open our <a href="/tool/usd-to-pkr-converter/">USD to PKR converter</a> and note today's rate for the amount you plan to send.</li>
+<li><strong>Get a real quote from each sender</strong> for the exact amount -- not a generic "our rates are competitive" claim. Reputable banks and transfer apps will show you the exact PKR amount the recipient will get before you confirm.</li>
+<li><strong>Calculate the effective margin.</strong> Divide the quoted rate by the mid-market rate. A quote within 1-2% of the mid-market rate is generally good; anything more than 3-4% off is worth questioning, especially if there's also a flat fee on top.</li>
+</ol>
+
+<h2>The main ways to send money to Pakistan from the US</h2>
+<p>None of these options is universally cheapest -- the right choice depends on how much you're sending, how fast you need it there, and whether the recipient has a bank account, mobile wallet, or needs cash pickup.</p>
+
+<h3>Bank wire transfer</h3>
+<p>Sending directly through your US bank to a Pakistani bank is often the slowest and, for smaller amounts, one of the more expensive options -- banks typically apply a wider exchange-rate margin than dedicated remittance apps, on top of a wire fee that can run $25-$50 regardless of the amount sent. It tends to make more sense for larger, less time-sensitive transfers where the percentage cost matters less.</p>
+
+<h3>Dedicated money-transfer apps</h3>
+<p>Apps built specifically for international transfers generally offer tighter exchange-rate margins than traditional banks, and many support direct deposit into a Pakistani bank account or mobile wallet within minutes to a couple of days. Fee structures vary by app, payment method (bank debit vs. card) and amount, so the only reliable way to know the real cost is to run the same amount through two or three apps and compare the final PKR amount the recipient would get -- not just the advertised fee.</p>
+
+<h3>Cash pickup and exchange counters</h3>
+<p>Useful when the recipient doesn't have a bank account, but exchange-rate margins at walk-in counters can be wide and are rarely disclosed clearly until you're mid-transaction. If cash pickup is the only option, ask for the exact PKR amount the recipient will collect before you hand over any money.</p>
+
+<h2>Why the margin is often bigger than the fee</h2>
+<p>Independent remittance-cost research, including the World Bank's Remittance Prices Worldwide database, has repeatedly found that exchange-rate margins -- not flat fees -- make up the largest share of the total cost on many international transfer corridors. This is exactly why checking the mid-market rate before you send is more useful than comparing advertised "fees" alone: a service can legitimately claim a low fee while still taking a meaningful cut through its exchange rate.</p>
+
+<h2>Common transfer amounts, converted at today's rate</h2>
+<p>Use these as a quick jumping-off point, then click through for the full live converter on each amount:</p>
+<ul>
+<li><a href="/tool/100-usd-to-pkr/">100 USD to PKR</a></li>
+<li><a href="/tool/200-usd-to-pkr/">200 USD to PKR</a></li>
+<li><a href="/tool/500-usd-to-pkr/">500 USD to PKR</a></li>
+<li><a href="/tool/1000-usd-to-pkr/">1,000 USD to PKR</a></li>
+<li><a href="/tool/2000-usd-to-pkr/">2,000 USD to PKR</a></li>
+<li><a href="/tool/5000-usd-to-pkr/">5,000 USD to PKR</a></li>
+</ul>
+<p>Sending Rupees the other way -- paying a US bill or debt from a Pakistani account, for example -- works the same way in reverse. Use the <a href="/tool/pkr-to-usd-converter/">PKR to USD converter</a> for that direction.</p>
+
+<h2>A simple checklist before you send</h2>
+<ul>
+<li>Check the live mid-market rate for your exact amount first.</li>
+<li>Get the final, guaranteed PKR amount the recipient will receive -- not just an advertised rate.</li>
+<li>Confirm delivery speed matches your need (minutes vs. days can matter for urgent transfers).</li>
+<li>Check that the service is properly licensed to operate in both the US and Pakistan.</li>
+<li>Never send money based on a rate quote that expires before you can complete the transaction -- re-check if it takes longer than expected.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<p><strong>Is a "0% fee" transfer actually free?</strong><br>Usually not. A service can charge no separate fee and still earn money through a wider exchange-rate margin. Always compare the final PKR amount against the live mid-market rate, not just the advertised fee.</p>
+<p><strong>What's the fastest way to send money to Pakistan?</strong><br>Dedicated transfer apps depositing directly into a bank account or mobile wallet are generally the fastest, often within minutes to a few hours. Bank wires and cash pickup can take longer depending on the service and location.</p>
+<p><strong>Does FinanceSpots process the transfer for me?</strong><br>No. FinanceSpots is not a money-transfer service, bank, or remittance provider. Our converters show the live mid-market exchange rate so you can judge how competitive a sender's actual quote is -- you still complete the transfer directly with your chosen bank or app.</p>
+<p><strong>Why does the rate on this page differ slightly from what my bank quoted?</strong><br>This page shows the live mid-market rate, which is the real bank-to-bank rate with no retail margin added. Your bank or transfer app applies its own margin on top, which is why their quote is normally a little less favorable than the mid-market figure shown here.</p>
+
+<p class="fst-content__disclaimer">This article explains general remittance-cost mechanics and is not a recommendation of any specific bank, app or exchange service. Compare live, guaranteed quotes from your chosen senders before transferring money.</p>
+EOT;
+        $cat = get_term_by( 'slug', 'finance-tips', 'category' );
+        $blog_id = wp_insert_post( [
+            'post_type'    => 'post',
+            'post_title'   => 'Best Way to Send Money from the USA to Pakistan (Fees Compared)',
+            'post_name'    => 'best-way-to-send-money-usa-to-pakistan',
+            'post_content' => $html,
+            'post_excerpt' => 'The real cost of sending money to Pakistan is usually the exchange-rate margin, not the advertised fee. Here is how to compare senders properly, step by step.',
+            'post_status'  => 'publish',
+            'post_author'  => 5,
+            'post_category'=> $cat ? [ $cat->term_id ] : [],
+        ] );
+        if ( $blog_id && ! is_wp_error( $blog_id ) ) {
+            $title = 'Best Way to Send Money to Pakistan (Fees Compared) | FinanceSpots';
+            $desc  = 'The real cost of sending money from the US to Pakistan is usually the exchange-rate margin, not the advertised fee. Here is how to compare senders properly.';
+            update_post_meta( $blog_id, 'rank_math_title', $title );
+            update_post_meta( $blog_id, 'rank_math_description', $desc );
+            update_post_meta( $blog_id, 'rank_math_og_title', $title );
+            update_post_meta( $blog_id, 'rank_math_og_description', $desc );
+            update_post_meta( $blog_id, 'rank_math_twitter_title', $title );
+            update_post_meta( $blog_id, 'rank_math_twitter_description', $desc );
+        }
+    }
+
+    update_option( 'fs_usdpkr_pilot_v1', true );
+}, 55 );
