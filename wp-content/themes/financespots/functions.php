@@ -5182,3 +5182,35 @@ add_action( 'init', function () {
     wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( $sitemap_url ), [ 'timeout' => 5, 'blocking' => false ] );
     update_option( 'fs_usdpkr_pilot_sitemap_flush_v2', true );
 }, 60 );
+
+/* One-off: create the Final Grade Calculator tool page -- see
+   inc/calculators-money.php for the calculator and
+   inc/tool-content-data-15.php for its SEO content record. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_final_grade_v1' ) ) return;
+
+    $term = get_term_by( 'slug', 'student-tools', 'fs_tool_cat' );
+    if ( ! $term ) {
+        $r = wp_insert_term( 'Student Tools', 'fs_tool_cat', [ 'slug' => 'student-tools' ] );
+        $term = is_wp_error( $r ) ? null : get_term( $r['term_id'], 'fs_tool_cat' );
+    }
+
+    $slug = 'final-grade-calculator';
+    if ( ! get_page_by_path( $slug, OBJECT, 'fs_tool' ) ) {
+        $id = wp_insert_post( [
+            'post_type' => 'fs_tool', 'post_title' => 'Final Grade Calculator -- What You Need on the Exam',
+            'post_name' => $slug, 'post_content' => '', 'post_status' => 'publish',
+        ] );
+        if ( $id && ! is_wp_error( $id ) ) {
+            update_post_meta( $id, '_fs_tool_type', 'simple_calc' );
+            if ( $term ) wp_set_post_terms( $id, [ $term->term_id ], 'fs_tool_cat' );
+        }
+    }
+
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( home_url( '/sitemap_index.xml' ) ), [ 'timeout' => 5, 'blocking' => false ] );
+
+    update_option( 'fs_final_grade_v1', true );
+}, 56 );

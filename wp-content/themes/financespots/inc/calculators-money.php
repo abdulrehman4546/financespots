@@ -2276,3 +2276,54 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <?php }
+
+/* ─────────────────────────────────────────────
+   FINAL GRADE CALCULATOR
+───────────────────────────────────────────── */
+function fs_calc2_final_grade() { ?>
+<div class="fsc-wrap" id="fs-fg">
+<div class="fsc-grid">
+  <div class="fsc-inputs">
+    <?php fsl_field( 'fg-current', 'Current grade (%)', 85, [ 'min' => 0, 'max' => 100, 'step' => 0.1 ] ); ?>
+    <?php fsl_field( 'fg-weight', 'Final exam weight (%)', 20, [ 'min' => 0.1, 'max' => 100, 'step' => 0.5, 'hint' => 'Check your syllabus -- this is usually listed under grading breakdown.' ] ); ?>
+    <?php fsl_field( 'fg-desired', 'Grade you want in the class (%)', 90, [ 'min' => 0, 'max' => 100, 'step' => 0.1 ] ); ?>
+    <button type="button" class="fsc-btn" id="fg-go">Calculate</button>
+    <p class="fsl-error" id="fg-err" role="alert" style="display:none"></p>
+  </div>
+  <div>
+    <div class="fsc-results" id="fg-results" style="display:none" aria-live="polite">
+      <?php
+      fsl_card( 'fg-need', 'You need this on the final', 'primary' );
+      fsl_card( 'fg-best', 'Best possible final grade (100% on exam)' );
+      fsl_card( 'fg-worst', 'Lowest possible final grade (0% on exam)' );
+      ?>
+    </div>
+    <p class="fsl-note" id="fg-note"></p>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=FSL.num;
+  function pct(v){ return (Math.round(v*100)/100) + '%'; }
+  function calc(){
+    var cur=$('fg-current'), w=$('fg-weight')/100, want=$('fg-desired');
+    if(!FSL.valid(w>0 && w<=1,'fg-err','Enter a final exam weight between 0 and 100.'))return;
+    var carried = cur*(1-w);
+    var needed = (want - carried) / w;
+    var best = carried + 100*w;
+    var worst = carried;
+    FSL.set('fg-need', needed>100 ? 'Not possible (' + pct(needed) + ' needed)' : (needed<0 ? 'Already secured -- 0% needed' : pct(Math.max(needed,0))));
+    FSL.set('fg-best', pct(best));
+    FSL.set('fg-worst', pct(worst));
+    FSL.show('fg-results','grid');
+    FSL.set('fg-note', needed>100
+      ? 'Even a perfect 100% on the final only gets you to ' + pct(best) + ', below your ' + pct(want) + ' target. Talk to your instructor about extra credit or a curve.'
+      : (needed<=0
+        ? 'Your current grade already guarantees at least ' + pct(want) + ', even with 0% on the final.'
+        : 'With a final worth ' + pct(w*100) + ' of your grade, you need ' + pct(Math.max(needed,0)) + ' on the exam to finish at ' + pct(want) + ' overall.'));
+  }
+  FSL.el('fg-go').addEventListener('click',calc); FSL.bind('fs-fg',calc); calc();
+});
+</script>
+<?php }
