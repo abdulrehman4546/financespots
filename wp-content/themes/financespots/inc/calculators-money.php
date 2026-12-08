@@ -2206,6 +2206,8 @@ function fs_calc2_usd_pkr_converter() {
     <?php foreach ( $pages as $p ) : if ( $p[0] === $slug ) continue; ?>
     <a href="<?php echo esc_url( home_url( '/tool/' . $p[0] . '/' ) ); ?>" class="fx-pill-link" data-label="<?php echo esc_attr( strtolower( $p[1] ) ); ?>" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;"><?php echo esc_html( $p[1] ); ?></a>
     <?php endforeach; ?>
+    <a href="<?php echo esc_url( home_url( '/tool/usd-to-mxn-converter/' ) ); ?>" class="fx-pill-link" data-label="mxn usd to mxn" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;">USD to MXN Converter</a>
+    <a href="<?php echo esc_url( home_url( '/tool/usd-to-php-converter/' ) ); ?>" class="fx-pill-link" data-label="php usd to php" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;">USD to PHP Converter</a>
   </div>
 </div>
 </div>
@@ -2267,6 +2269,131 @@ document.addEventListener('DOMContentLoaded',function(){
     calc();
   });
   FSL.el('fx-search').addEventListener('input', function(){
+    var q = this.value.toLowerCase();
+    document.querySelectorAll('.fx-pill-link').forEach(function(a){
+      a.style.display = a.getAttribute('data-label').indexOf(q) > -1 ? 'block' : 'none';
+    });
+  });
+  calc();
+});
+</script>
+<?php }
+
+/* ─────────────────────────────────────────────
+   USD <-> MXN / PHP CURRENCY CONVERTERS (same pattern as the
+   USD/PKR pilot above: one shared function, currency picked by
+   the page's own slug, live rate from open.er-api.com). ───
+───────────────────────────────────────────── */
+function fs_calc2_usd_fx_converter() {
+    $slug = get_post() ? get_post()->post_name : '';
+    $corridors = [
+        'usd-to-mxn-converter' => [ 'code' => 'MXN', 'name' => 'Mexican Peso',    'amt' => 100 ],
+        'usd-to-php-converter' => [ 'code' => 'PHP', 'name' => 'Philippine Peso', 'amt' => 100 ],
+    ];
+    $c = $corridors[ $slug ] ?? [ 'code' => 'MXN', 'name' => 'Mexican Peso', 'amt' => 100 ];
+    $code = $c['code'];
+    $dir  = ( $c['dir'] ?? 'fwd' ) === 'rev' ? 'rev' : 'fwd';
+
+    $pages = [
+        [ 'usd-to-mxn-converter', 'USD to MXN Converter (swap for MXN to USD)' ],
+        [ 'usd-to-php-converter', 'USD to PHP Converter (swap for PHP to USD)' ],
+    ];
+    ?>
+<div class="fsc-wrap" id="fs-usdfx">
+<div class="fsc-grid">
+  <div class="fsc-inputs">
+    <div class="fsc-field" id="fxg-swap-row" style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+      <span id="fxg-from-label" style="font-weight:700;"></span>
+      <button type="button" id="fxg-swap-btn" class="fsc-btn" style="padding:6px 12px;font-size:.85rem;" aria-label="Swap currencies">&#8646; Swap</button>
+      <span id="fxg-to-label" style="font-weight:700;"></span>
+    </div>
+    <?php fsl_field( 'fxg-amount', 'Amount to convert', $c['amt'], [ 'min' => 0, 'step' => 'any' ] ); ?>
+    <button type="button" class="fsc-btn" id="fxg-go">Convert</button>
+    <p class="fsl-error" id="fxg-err" role="alert" style="display:none"></p>
+    <p class="fsl-note" id="fxg-rate-note" style="font-size:.82rem;color:#64748B;"></p>
+  </div>
+  <div>
+    <div class="fsc-results" id="fxg-results" style="display:none" aria-live="polite">
+      <?php
+      fsl_card( 'fxg-result', 'Converted amount', 'primary' );
+      fsl_card( 'fxg-rate', 'Current exchange rate', 'gold' );
+      fsl_card( 'fxg-inverse', 'Inverse rate' );
+      ?>
+    </div>
+    <p class="fsl-note" id="fxg-note"></p>
+  </div>
+</div>
+
+<div style="margin-top:28px;background:#131929;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px 24px;">
+  <h3 style="font-size:.95rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin:0 0 14px;">&#128269; Other Conversions</h3>
+  <input type="text" id="fxg-search" placeholder="Search e.g. MXN, PHP, PKR..." style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#0D1424;color:#F1F5F9;margin-bottom:14px;box-sizing:border-box;">
+  <div id="fxg-link-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+    <?php foreach ( $pages as $p ) : if ( $p[0] === $slug ) continue; ?>
+    <a href="<?php echo esc_url( home_url( '/tool/' . $p[0] . '/' ) ); ?>" class="fx-pill-link" data-label="<?php echo esc_attr( strtolower( $p[1] ) ); ?>" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;"><?php echo esc_html( $p[1] ); ?></a>
+    <?php endforeach; ?>
+    <a href="<?php echo esc_url( home_url( '/tool/usd-to-pkr-converter/' ) ); ?>" class="fx-pill-link" data-label="pkr usd to pkr" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;">USD to PKR Converter</a>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=FSL.num;
+  var code = <?php echo wp_json_encode( $code ); ?>;
+  var name = <?php echo wp_json_encode( $c['name'] ); ?>;
+  var dir = <?php echo wp_json_encode( $dir ); ?>; /* 'fwd' = USD->code, 'rev' = code->USD */
+  var rate = null; var fetchedAt = '';
+
+  function labelFor(dir){
+    FSL.el('fxg-from-label').textContent = dir==='fwd' ? 'US Dollar (USD)' : name + ' (' + code + ')';
+    FSL.el('fxg-to-label').textContent   = dir==='fwd' ? name + ' (' + code + ')' : 'US Dollar (USD)';
+  }
+  labelFor(dir);
+
+  function loadRate(cb){
+    if (rate){ cb(); return; }
+    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
+      if (j && j.result === 'success' && j.rates && j.rates[code]){
+        rate = j.rates[code];
+        fetchedAt = j.time_last_update_utc || '';
+        FSL.el('fxg-rate-note').textContent = 'Live mid-market rate, updated ' + (fetchedAt || 'today') + '. Banks and transfer apps add their own margin on top of this rate.';
+      }
+      cb();
+    }).catch(function(){
+      FSL.el('fxg-rate-note').textContent = 'Could not load a live rate right now -- please try again in a moment.';
+      cb();
+    });
+  }
+
+  function calc(){
+    if (!rate){ loadRate(calc); return; }
+    var amt = $('fxg-amount');
+    if(!FSL.valid(amt>0,'fxg-err','Enter an amount greater than 0.'))return;
+    var result, rateLine, inverseLine;
+    if (dir === 'fwd'){
+      result = amt * rate;
+      FSL.set('fxg-result', result.toLocaleString('en-US',{maximumFractionDigits:2}) + ' ' + code);
+      rateLine = '1 USD = ' + rate.toLocaleString('en-US',{maximumFractionDigits:4}) + ' ' + code;
+      inverseLine = '1 ' + code + ' = ' + (1/rate).toFixed(6) + ' USD';
+    } else {
+      result = amt / rate;
+      FSL.set('fxg-result', result.toLocaleString('en-US',{maximumFractionDigits:2}) + ' USD');
+      rateLine = '1 ' + code + ' = ' + (1/rate).toFixed(6) + ' USD';
+      inverseLine = '1 USD = ' + rate.toLocaleString('en-US',{maximumFractionDigits:4}) + ' ' + code;
+    }
+    FSL.set('fxg-rate', rateLine);
+    FSL.set('fxg-inverse', inverseLine);
+    FSL.show('fxg-results','grid');
+    FSL.set('fxg-note','This uses the live mid-market exchange rate. Banks, money-transfer apps and cash counters add their own margin or fee on top, so the amount you actually receive through a specific service will usually be a little lower than this figure -- always check the exact rate your sender shows before confirming a transfer.');
+  }
+
+  FSL.el('fxg-go').addEventListener('click', calc);
+  FSL.bind('fs-usdfx', calc);
+  FSL.el('fxg-swap-btn').addEventListener('click', function(){
+    dir = dir === 'fwd' ? 'rev' : 'fwd';
+    labelFor(dir);
+    calc();
+  });
+  FSL.el('fxg-search').addEventListener('input', function(){
     var q = this.value.toLowerCase();
     document.querySelectorAll('.fx-pill-link').forEach(function(a){
       a.style.display = a.getAttribute('data-label').indexOf(q) > -1 ? 'block' : 'none';

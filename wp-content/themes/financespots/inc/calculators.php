@@ -78,6 +78,8 @@ function fs_render_calculator( $tool_type, $tool_title ) {
         '2000-usd-to-pkr'                   => 'fs_calc2_usd_pkr_converter',
         '5000-usd-to-pkr'                   => 'fs_calc2_usd_pkr_converter',
         'final-grade-calculator'            => 'fs_calc2_final_grade',
+        'usd-to-mxn-converter'               => 'fs_calc2_usd_fx_converter',
+        'usd-to-php-converter'               => 'fs_calc2_usd_fx_converter',
     ];
     $slug = is_singular( 'fs_tool' ) ? get_post_field( 'post_name', get_the_ID() ) : '';
     if ( $slug && isset( $v2_by_slug[ $slug ] ) && function_exists( $v2_by_slug[ $slug ] ) ) {

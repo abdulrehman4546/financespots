@@ -54,6 +54,7 @@ function fs_nav_groups() {
         ] ],
         [ 'title' => 'Money Transfer & Exchange', 'cat' => 'money-transfer', 'links' => [
             [ 'USD to PKR Converter', 'usd-to-pkr-converter' ], [ 'PKR to USD Converter', 'pkr-to-usd-converter' ],
+            [ 'USD to MXN Converter', 'usd-to-mxn-converter' ], [ 'USD to PHP Converter', 'usd-to-php-converter' ],
         ] ],
         [ 'title' => 'Student Tools', 'cat' => 'student-tools', 'links' => [
             [ 'Final Grade Calculator', 'final-grade-calculator' ],
