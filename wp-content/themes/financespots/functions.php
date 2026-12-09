@@ -5343,3 +5343,153 @@ add_action( 'init', function () {
 
     update_option( 'fs_usd_inr_v1', true );
 }, 59 );
+
+/* One-off: publish the "Mortgage Recast vs Refinance" guide -- a
+   content gap identified from keyword-opportunity research (neither
+   term had a dedicated page on the site). Cover image auto-attaches
+   via inc/post-covers.php from assets/images/posts/<slug>.jpg; the
+   in-article comparison image is uploaded here and its URL spliced
+   into the content. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_recast_vs_refi_v1' ) ) return;
+
+    $slug = 'mortgage-recast-vs-refinance';
+    if ( ! get_page_by_path( $slug, OBJECT, 'post' ) ) {
+        $comparison_img_url = '';
+        $src = get_template_directory() . '/assets/images/posts/mortgage-recast-vs-refinance-comparison.jpg';
+        if ( file_exists( $src ) ) {
+            $up = wp_upload_bits( 'recast-vs-refinance-comparison.jpg', null, file_get_contents( $src ) );
+            if ( empty( $up['error'] ) ) {
+                require_once ABSPATH . 'wp-admin/includes/image.php';
+                $att = wp_insert_attachment( [ 'post_mime_type' => 'image/jpeg', 'post_title' => 'Mortgage recast vs refinance comparison', 'post_status' => 'inherit' ], $up['file'] );
+                if ( $att && ! is_wp_error( $att ) ) {
+                    wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $up['file'] ) );
+                    update_post_meta( $att, '_wp_attachment_image_alt', 'Mortgage recast vs refinance: cost, credit check and timeline compared' );
+                    $comparison_img_url = wp_get_attachment_url( $att );
+                }
+            }
+        }
+
+        $html = <<<'EOT'
+<p class="lead">If you've just come into a chunk of money -- a bonus, an inheritance, the proceeds from selling a house -- and you're wondering what to do with your mortgage, you've probably run into two words that get confused constantly: recasting and refinancing. They both lower your monthly payment. That's about where the similarity ends. One takes a week and costs a few hundred dollars. The other takes a month or more, involves a credit check and an appraisal, and can cost thousands. Picking the wrong one isn't usually a disaster, but it is often a waste of money you didn't need to spend.</p>
+
+<div class="fs-quick-answer" style="margin:24px 0;padding:16px 20px;border-left:4px solid #10B981;background:rgba(16,185,129,.08);border-radius:8px;line-height:1.65"><strong>Quick answer:</strong> A recast keeps your existing loan, rate and term, and simply re-spreads the remaining balance over the time left after you pay down a lump sum -- cheap and fast, but it never lowers your interest rate. A refinance replaces the loan entirely with a new one, which is the only way to actually get a lower rate, but it comes with closing costs, a new credit pull, and underwriting. Use the <a href="/tool/mortgage-calculator/">mortgage calculator</a> and <a href="/tool/refinance-calculator/">refinance calculator</a> to run both scenarios with your real numbers before deciding.</div>
+
+<h2>What a mortgage recast actually does</h2>
+<p>A recast -- sometimes called a "re-amortization" -- doesn't touch your interest rate, your loan term, or who's servicing your loan. What it does is simple: you make a large lump-sum payment toward your principal, and your lender recalculates your monthly payment based on the new, smaller balance, spread over whatever time is left on the original loan. Say you had 22 years left on a 30-year mortgage. After the recast, you still have 22 years left -- just on a smaller number.</p>
+<p>Because nothing about the loan itself changes, there's no new underwriting, no appraisal, and in most cases no credit check. Lenders typically charge a flat recast fee somewhere between $150 and $500, and the whole process is usually done within a billing cycle or two. The <a href="/tool/amortization-calculator/">amortization calculator</a> is useful here -- run your current loan, then run it again with the reduced balance over the same remaining term, and you'll see exactly what your new payment would look like before you call your lender.</p>
+
+<h2>What a refinance actually does</h2>
+<p>A refinance pays off your current mortgage entirely with a brand new loan. That new loan can have a different rate, a different term, and even a different loan type. This is the only path of the two that can lower your interest rate -- a recast is mathematically incapable of doing that, since the rate on a recast is whatever your existing loan already has.</p>
+<p>The tradeoff is that a refinance is underwritten like a new mortgage, because it is one. Expect a credit pull, income verification, often a new appraisal, and closing costs that typically run 2-6% of the loan amount. Rolling those costs into the new loan is common, but it means you're financing the cost of financing, which is worth running through the numbers before committing. The <a href="/tool/refinance-calculator/">refinance calculator</a> shows the break-even point -- the month your monthly savings catch up with what the refinance cost you to get.</p>
+
+<h2>Recast vs. refinance, side by side</h2>
+__COMPARISON_IMG__
+<div class="fsc-table-wrap" style="padding:0;margin:20px 0">
+<table class="fsc-table">
+<thead><tr><th></th><th>Recast</th><th>Refinance</th></tr></thead>
+<tbody>
+<tr><td><strong>Changes your interest rate</strong></td><td>No -- same rate as before</td><td>Yes -- new rate, could be higher or lower</td></tr>
+<tr><td><strong>Changes your loan term</strong></td><td>No -- same remaining term</td><td>Yes -- you choose a new term</td></tr>
+<tr><td><strong>Typical cost</strong></td><td>$150-$500 flat fee</td><td>2-6% of the loan balance</td></tr>
+<tr><td><strong>Credit check required</strong></td><td>Usually no</td><td>Yes</td></tr>
+<tr><td><strong>Appraisal required</strong></td><td>No</td><td>Usually yes</td></tr>
+<tr><td><strong>Typical turnaround</strong></td><td>1-3 weeks</td><td>30-45 days</td></tr>
+<tr><td><strong>Minimum lump sum needed</strong></td><td>Often $5,000-$10,000 minimum (lender-specific)</td><td>None -- works with or without extra cash</td></tr>
+<tr><td><strong>Works with FHA, VA or USDA loans</strong></td><td>Generally no -- recasting is a conventional-loan feature</td><td>Yes, through the matching streamline or standard refinance program</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>A worked example</h2>
+<p>Take a $320,000 mortgage at 6.75%, 30-year term, with 24 years remaining and a balance of about $286,000. The homeowner receives a $60,000 inheritance and wants to lower the monthly payment.</p>
+<p><strong>Recast scenario:</strong> They pay the $60,000 toward principal, bringing the balance to $226,000. The lender charges a $300 recast fee and re-amortizes the new balance over the same 24 years remaining, still at 6.75%. The payment drops from roughly $2,076 to about $1,642 a month -- a savings of around $434 a month, with the loan paid off on the exact same original schedule. Total out-of-pocket cost: $300.</p>
+<p><strong>Refinance scenario:</strong> Instead, they refinance the full $286,000 balance into a new 30-year loan. If rates have dropped to 6.0%, the new payment on $286,000 comes out to about $1,715 a month -- lower than the original $2,076, but higher than the recast's $1,642, despite not putting any extra cash in. If they also apply the $60,000 toward the new loan's starting balance ($226,000 financed at 6.0% over a fresh 30 years), the payment falls to about $1,355 a month -- lower than the recast, but now the loan term has reset to a brand new 30 years, meaning more total interest paid over time unless they keep making extra payments, and the refinance itself costs an estimated $6,000-$12,000 in closing costs depending on the lender and whether those costs are rolled into the loan.</p>
+<p>Neither answer is "correct" in the abstract -- it depends on whether the lower rate and reset term are worth the closing costs, and whether the homeowner wants to keep their original payoff date or doesn't mind extending it. This is exactly the kind of comparison the <a href="/tool/loan-payoff-calculator/">loan payoff calculator</a> is built for: plug in both the recast numbers and the refinance numbers and compare the actual total interest paid over the life of each option, not just the monthly payment.</p>
+
+<h2>When a recast makes more sense</h2>
+<ul>
+<li>You're happy with your current interest rate -- which is common for anyone who locked in a sub-5% rate during 2020-2021 and has no reason to refinance into today's higher rates.</li>
+<li>You want to keep your original payoff date rather than restart the clock on a new 30-year term.</li>
+<li>You have a lump sum of cash but don't want to go through full underwriting again, especially if your income or credit situation has changed since you first qualified.</li>
+<li>You want to avoid closing costs entirely and are fine with a smaller, immediate payment reduction rather than a potentially larger one from a rate drop.</li>
+</ul>
+
+<h2>When a refinance makes more sense</h2>
+<ul>
+<li>Current rates are meaningfully lower than your existing rate -- as a rough rule of thumb, many homeowners start seeing a worthwhile break-even point once the rate difference is at least 0.75-1 percentage point, though the real number depends on how long you plan to keep the loan.</li>
+<li>You want to switch loan types -- for example, moving from an adjustable-rate mortgage to a fixed rate, or from an FHA loan to a conventional one to drop mortgage insurance.</li>
+<li>You want to pull cash out of your home's equity (a cash-out refinance) rather than just lowering your payment.</li>
+<li>You don't have a lump sum sitting around, since a refinance doesn't require one -- it works purely by replacing the loan itself.</li>
+</ul>
+
+<h2>Who can't recast</h2>
+<p>This is the detail that catches people off guard: recasting is a conventional-loan feature, and most government-backed loans don't allow it. FHA, VA and USDA loans are generally not eligible for a recast under their respective program rules, so if you have one of those loan types and want a lower payment from a lump-sum payment, a refinance (potentially through that program's own streamline option) is usually the only route. Loan servicers vary on the exact conventional-loan rules too -- some set a minimum recast amount, some charge different fees, and not every servicer offers recasting at all, so the first real step is always a call to your current servicer to confirm they offer it and what their specific terms are.</p>
+
+<h2>How to request a recast</h2>
+<ol>
+<li>Call your loan servicer (not necessarily the original lender -- loans are often sold and serviced elsewhere) and ask specifically whether they offer mortgage recasting, since not all do.</li>
+<li>Confirm their minimum lump-sum requirement and recast fee.</li>
+<li>Submit the lump-sum payment, specifying in writing that it's intended for a recast and not just an extra principal payment (the two are processed differently).</li>
+<li>Request the recast in writing or through their standard process; most servicers take one to three weeks to process it.</li>
+<li>Get written confirmation of your new payment amount and the recast date before assuming it's gone through.</li>
+</ol>
+
+<h2>What happens to your escrow account in each case</h2>
+<p>A recast doesn't disturb your escrow account at all -- it's the same loan, same servicer, same escrow arrangement for property tax and insurance, just a smaller principal-and-interest portion sitting on top of it. A refinance, on the other hand, closes out your old escrow account and opens a new one with the new lender. That old account's balance is typically refunded to you by check within a few weeks of closing, and the new loan starts its own escrow cushion from scratch, which is one reason the very first payment or two on a refinanced loan can look larger than expected -- the new escrow account is building its reserve again.</p>
+
+<h2>A tax wrinkle worth knowing about</h2>
+<p>Mortgage interest is generally deductible for those who itemize, and a recast doesn't change anything about how that works -- you're still paying interest on the same loan at the same rate, just on a smaller balance going forward. A refinance is a little more involved: if you pay points to get a lower rate, those points are usually deducted over the life of the new loan rather than all at once (unless the refinance is for your main home and meets a narrower set of IRS conditions), and any remaining undeducted points from your old loan may become deductible in the year you refinance. None of this changes the core recast-versus-refinance math, but it's a detail worth mentioning to a tax preparer rather than assuming the two options are tax-neutral in exactly the same way.</p>
+
+<h2>What if you have an ARM or a HELOC instead of a fixed-rate mortgage</h2>
+<p>Recasting works the same basic way on an adjustable-rate mortgage as it does on a fixed-rate one -- the lump sum reduces the balance, and the payment is recalculated over the remaining term at whatever rate currently applies, which will still adjust on its normal schedule later. It doesn't lock in a rate the way a refinance into a fixed-rate loan would. A home equity line of credit is a different animal entirely and isn't recast in the same sense -- paying down a HELOC's balance simply frees up available credit on the line (during the draw period) or reduces the amount being amortized (during repayment), and most HELOC lenders don't use the word "recast" for this at all.</p>
+
+<h2>Frequently asked questions</h2>
+<p><strong>Does a recast hurt my credit score?</strong><br>No. Since most recasts don't involve a credit pull or new underwriting, they have no direct effect on your credit score the way a refinance's hard inquiry would.</p>
+<p><strong>Can I recast more than once on the same loan?</strong><br>Some servicers allow multiple recasts over the life of a loan, often for a fee each time; others limit it to once. This varies by servicer, so confirm directly with yours.</p>
+<p><strong>Is there a minimum amount of money needed to recast?</strong><br>Most servicers set a minimum lump-sum payment to qualify for a recast, commonly in the $5,000-$10,000 range, though this varies. A small extra payment usually isn't enough to trigger one.</p>
+<p><strong>Does recasting pay off my loan faster?</strong><br>Not on its own -- a recast keeps your original remaining term, so your payoff date doesn't change; it only lowers the monthly payment. If you want to pay the loan off faster, you'd need to keep paying your old, higher payment amount voluntarily even after the recast lowers your required payment, or make extra principal payments separately.</p>
+<p><strong>Can I do both -- recast now and refinance later?</strong><br>Yes. There's no rule against recasting today and refinancing in the future if rates drop further; they're independent events, though a recast's benefit (a lower balance) would carry over into whatever new loan a future refinance creates.</p>
+
+<p class="fst-content__disclaimer">This article explains general mortgage-servicing mechanics and is not a recommendation to recast, refinance, or use any specific lender or servicer. Mortgage recast availability, minimums and fees are set by individual loan servicers and vary; confirm your loan's specific terms directly with your servicer before making a decision.</p>
+EOT;
+
+        if ( $comparison_img_url ) {
+            $img_tag = '<p><img src="' . esc_url( $comparison_img_url ) . '" alt="Mortgage recast vs refinance comparison: recast costs $150-$500 with no credit check in 1-3 weeks, refinance costs 2-6% of the loan with a credit check in 30-45 days" style="width:100%;max-width:800px;height:auto;display:block;margin:0 auto 16px;border-radius:12px"></p>';
+        } else {
+            $img_tag = '';
+        }
+        $html = str_replace( '__COMPARISON_IMG__', $img_tag, $html );
+
+        $cat = get_term_by( 'slug', 'loans', 'category' );
+        $post_id = wp_insert_post( [
+            'post_type'    => 'post',
+            'post_title'   => 'Mortgage Recast vs Refinance: Which Actually Lowers Your Payment',
+            'post_name'    => $slug,
+            'post_content' => $html,
+            'post_excerpt' => 'A recast costs a few hundred dollars and never touches your rate. A refinance can lower your rate but costs thousands and resets underwriting. Here is how to pick.',
+            'post_status'  => 'publish',
+            'post_author'  => 5,
+            'post_category'=> $cat ? [ $cat->term_id ] : [],
+        ] );
+
+        if ( $post_id && ! is_wp_error( $post_id ) ) {
+            $title = 'Mortgage Recast vs Refinance: Which Lowers Your Payment';
+            $desc  = 'A recast costs $150-$500 and keeps your rate. A refinance can lower your rate but costs 2-6% in closing costs. Compare both with a worked example.';
+            update_post_meta( $post_id, 'rank_math_title', $title );
+            update_post_meta( $post_id, 'rank_math_description', $desc );
+            update_post_meta( $post_id, 'rank_math_focus_keyword', 'mortgage recast vs refinance' );
+            update_post_meta( $post_id, 'rank_math_og_title', $title );
+            update_post_meta( $post_id, 'rank_math_og_description', $desc );
+            update_post_meta( $post_id, 'rank_math_twitter_title', $title );
+            update_post_meta( $post_id, 'rank_math_twitter_description', $desc );
+        }
+    }
+
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( home_url( '/sitemap_index.xml' ) ), [ 'timeout' => 5, 'blocking' => false ] );
+
+    update_option( 'fs_recast_vs_refi_v1', true );
+}, 60 );
