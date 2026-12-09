@@ -2459,3 +2459,85 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <?php }
+
+/* ─────────────────────────────────────────────
+   HSA CONTRIBUTION ROOM CALCULATOR
+   Limits: 2026 self-only $4,400 / family $8,750 (IRS Rev. Proc. 2025-19);
+   2027 self-only $4,500 / family $9,000 (IRS Rev. Proc. 2026-24).
+   Age-55+ catch-up is a flat $1,000, fixed by statute (IRC 223(b)(3)),
+   not inflation-indexed, same for both years and both coverage types.
+───────────────────────────────────────────── */
+function fs_calc2_hsa_room() { ?>
+<div class="fsc-wrap" id="fs-hsa">
+<div class="fsc-grid">
+  <div class="fsc-inputs">
+    <?php fsl_select( 'hsa-year', 'Tax year', [ 2027 => '2027', 2026 => '2026' ], 2027 ); ?>
+    <?php fsl_select( 'hsa-coverage', 'HDHP coverage type', [ 'self' => 'Self-only', 'family' => 'Family' ], 'self' ); ?>
+    <?php fsl_check( 'hsa-55', 'I am 55 or older by December 31', false ); ?>
+    <?php fsl_field( 'hsa-employer', 'Employer HSA contributions this year ($)', 0, [ 'min' => 0, 'step' => 50, 'hint' => 'Include employer matches and any employer-funded "seed" deposit -- these count against the same annual limit as your own contributions.' ] ); ?>
+    <?php fsl_field( 'hsa-personal', 'Your own contributions this year ($, payroll + direct)', 0, [ 'min' => 0, 'step' => 50, 'hint' => 'Include pre-tax payroll deferrals and any contributions you made directly to the HSA.' ] ); ?>
+    <button type="button" class="fsc-btn" id="hsa-go">Calculate</button>
+    <p class="fsl-error" id="hsa-err" role="alert" style="display:none"></p>
+  </div>
+  <div>
+    <div class="fsc-results" id="hsa-results" style="display:none" aria-live="polite">
+      <?php
+      fsl_card( 'hsa-limit', 'Your total annual limit', 'primary' );
+      fsl_card( 'hsa-used', 'Already contributed (employer + you)' );
+      fsl_card( 'hsa-room', 'Remaining room to contribute', 'gold' );
+      fsl_card( 'hsa-excess', 'Excess contribution (if any)' );
+      ?>
+    </div>
+    <p class="fsl-note" id="hsa-note"></p>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var $=FSL.num, M=FSL.money;
+  var LIMITS = {
+    2026: { self: 4400, family: 8750 },
+    2027: { self: 4500, family: 9000 }
+  };
+  var CATCHUP_55 = 1000;
+
+  function calc(){
+    var year = FSL.el('hsa-year').value;
+    var coverage = FSL.el('hsa-coverage').value;
+    var is55 = FSL.el('hsa-55').checked;
+    var employer = $('hsa-employer');
+    var personal = $('hsa-personal');
+
+    if(!FSL.valid(employer>=0 && personal>=0, 'hsa-err', 'Enter contribution amounts of 0 or more.')){
+      FSL.el('hsa-results').style.display='none'; return;
+    }
+
+    var base = LIMITS[year][coverage];
+    var limit = base + (is55 ? CATCHUP_55 : 0);
+    var used = employer + personal;
+    var room = Math.max(limit - used, 0);
+    var excess = Math.max(used - limit, 0);
+
+    FSL.set('hsa-limit', M(limit));
+    FSL.set('hsa-used', M(used));
+    FSL.set('hsa-room', room > 0 ? M(room) : '$0');
+    FSL.set('hsa-excess', excess > 0 ? M(excess) : 'None');
+    FSL.show('hsa-results','grid');
+
+    var note;
+    if (excess > 0) {
+      note = 'You are over the ' + year + ' limit by ' + M(excess) + '. Excess HSA contributions are subject to a 6% excise tax each year they remain in the account, unless withdrawn (with any earnings) before your tax filing deadline, including extensions. Talk to your HSA custodian about a corrective withdrawal.';
+    } else if (room === 0) {
+      note = 'You have used your full ' + year + ' limit of ' + M(limit) + ' (' + (coverage==='family' ? 'family' : 'self-only') + ' coverage' + (is55 ? ', including the $1,000 age-55+ catch-up' : '') + ').';
+    } else {
+      note = 'For ' + year + ', the IRS limit for ' + (coverage==='family' ? 'family' : 'self-only') + ' HDHP coverage is ' + M(base) + (is55 ? ', plus a $1,000 catch-up since you are 55 or older, for a total of ' + M(limit) : '') + '. Employer and employee contributions both count toward this same limit. You can still contribute ' + M(room) + ' this year, through your own payroll deferral or a direct deposit, up until the limit or your tax filing deadline (whichever rule applies to that contribution).';
+    }
+    FSL.set('hsa-note', note);
+  }
+
+  FSL.el('hsa-go').addEventListener('click', calc);
+  FSL.bind('fs-hsa', calc);
+  calc();
+});
+</script>
+<?php }

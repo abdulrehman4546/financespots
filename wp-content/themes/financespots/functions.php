@@ -5268,3 +5268,31 @@ add_action( 'init', function () {
 
     update_option( 'fs_usd_mxn_php_v1', true );
 }, 57 );
+
+/* One-off: create the HSA Contribution Room Calculator -- see
+   inc/calculators-money.php for fs_calc2_hsa_room() and
+   inc/tool-content-data-17.php for the SEO content record. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_hsa_room_v1' ) ) return;
+
+    $slug  = 'hsa-contribution-room-calculator';
+    $title = 'HSA Contribution Room Calculator (2026 & 2027)';
+    if ( ! get_page_by_path( $slug, OBJECT, 'fs_tool' ) ) {
+        $id = wp_insert_post( [
+            'post_type' => 'fs_tool', 'post_title' => $title, 'post_name' => $slug,
+            'post_content' => '', 'post_status' => 'publish',
+        ] );
+        if ( $id && ! is_wp_error( $id ) ) {
+            update_post_meta( $id, '_fs_tool_type', 'simple_calc' );
+            $term = get_term_by( 'slug', 'tax-calculators', 'fs_tool_cat' );
+            if ( $term ) wp_set_post_terms( $id, [ $term->term_id ], 'fs_tool_cat' );
+        }
+    }
+
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( home_url( '/sitemap_index.xml' ) ), [ 'timeout' => 5, 'blocking' => false ] );
+
+    update_option( 'fs_hsa_room_v1', true );
+}, 58 );
