@@ -5296,3 +5296,50 @@ add_action( 'init', function () {
 
     update_option( 'fs_hsa_room_v1', true );
 }, 58 );
+
+/* One-off: create the USD<->INR currency converter page -- new
+   keyword opportunity (US-India is the largest remittance corridor
+   in the world, low-competition queries per the migrapay keyword
+   data). See inc/calculators-money.php's fs_calc2_usd_fx_converter()
+   and inc/tool-content-data-18.php. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_usd_inr_v1' ) ) return;
+
+    $slug  = 'usd-to-inr-converter';
+    $title = 'USD to INR Converter (Live Exchange Rate)';
+    $id = get_page_by_path( $slug, OBJECT, 'fs_tool' );
+    if ( ! $id ) {
+        $new_id = wp_insert_post( [
+            'post_type' => 'fs_tool', 'post_title' => $title, 'post_name' => $slug,
+            'post_content' => '', 'post_status' => 'publish',
+        ] );
+        if ( $new_id && ! is_wp_error( $new_id ) ) {
+            update_post_meta( $new_id, '_fs_tool_type', 'simple_calc' );
+            $term = get_term_by( 'slug', 'currency-converters', 'fs_tool_cat' );
+            if ( $term ) wp_set_post_terms( $new_id, [ $term->term_id ], 'fs_tool_cat' );
+            $id = get_post( $new_id );
+        }
+    }
+    if ( $id && ! has_post_thumbnail( $id->ID ) ) {
+        $src = get_template_directory() . '/assets/images/tools/' . $slug . '.jpg';
+        if ( file_exists( $src ) ) {
+            $up = wp_upload_bits( $slug . '-cover.jpg', null, file_get_contents( $src ) );
+            if ( empty( $up['error'] ) ) {
+                require_once ABSPATH . 'wp-admin/includes/image.php';
+                $att = wp_insert_attachment( [ 'post_mime_type' => 'image/jpeg', 'post_title' => $title, 'post_status' => 'inherit' ], $up['file'], $id->ID );
+                if ( $att && ! is_wp_error( $att ) ) {
+                    wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $up['file'] ) );
+                    update_post_meta( $att, '_wp_attachment_image_alt', $title );
+                    set_post_thumbnail( $id->ID, $att );
+                }
+            }
+        }
+    }
+
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( home_url( '/sitemap_index.xml' ) ), [ 'timeout' => 5, 'blocking' => false ] );
+
+    update_option( 'fs_usd_inr_v1', true );
+}, 59 );

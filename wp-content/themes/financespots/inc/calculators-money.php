@@ -2213,6 +2213,7 @@ function fs_calc2_usd_pkr_converter() {
     <?php endforeach; ?>
     <a href="<?php echo esc_url( home_url( '/tool/usd-to-mxn-converter/' ) ); ?>" class="fx-pill-link" data-label="mxn usd to mxn" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;">USD to MXN Converter</a>
     <a href="<?php echo esc_url( home_url( '/tool/usd-to-php-converter/' ) ); ?>" class="fx-pill-link" data-label="php usd to php" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;">USD to PHP Converter</a>
+    <a href="<?php echo esc_url( home_url( '/tool/usd-to-inr-converter/' ) ); ?>" class="fx-pill-link" data-label="inr usd to inr" style="display:block;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:10px 14px;text-decoration:none;color:#CBD5E1;font-size:.86rem;font-weight:600;">USD to INR Converter</a>
   </div>
 </div>
 </div>
@@ -2294,6 +2295,7 @@ function fs_calc2_usd_fx_converter() {
     $corridors = [
         'usd-to-mxn-converter' => [ 'code' => 'MXN', 'name' => 'Mexican Peso',    'amt' => 100 ],
         'usd-to-php-converter' => [ 'code' => 'PHP', 'name' => 'Philippine Peso', 'amt' => 100 ],
+        'usd-to-inr-converter' => [ 'code' => 'INR', 'name' => 'Indian Rupee',    'amt' => 100 ],
     ];
     $c = $corridors[ $slug ] ?? [ 'code' => 'MXN', 'name' => 'Mexican Peso', 'amt' => 100 ];
     $code = $c['code'];
@@ -2302,6 +2304,7 @@ function fs_calc2_usd_fx_converter() {
     $pages = [
         [ 'usd-to-mxn-converter', 'USD to MXN Converter (swap for MXN to USD)' ],
         [ 'usd-to-php-converter', 'USD to PHP Converter (swap for PHP to USD)' ],
+        [ 'usd-to-inr-converter', 'USD to INR Converter (swap for INR to USD)' ],
     ];
     ?>
 <div class="fsc-wrap" id="fs-usdfx">

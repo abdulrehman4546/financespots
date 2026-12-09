@@ -80,6 +80,7 @@ function fs_render_calculator( $tool_type, $tool_title ) {
         'final-grade-calculator'            => 'fs_calc2_final_grade',
         'usd-to-mxn-converter'               => 'fs_calc2_usd_fx_converter',
         'usd-to-php-converter'               => 'fs_calc2_usd_fx_converter',
+        'usd-to-inr-converter'               => 'fs_calc2_usd_fx_converter',
         'hsa-contribution-room-calculator'   => 'fs_calc2_hsa_room',
     ];
     $slug = is_singular( 'fs_tool' ) ? get_post_field( 'post_name', get_the_ID() ) : '';

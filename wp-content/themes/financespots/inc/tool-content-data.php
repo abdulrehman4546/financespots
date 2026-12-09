@@ -576,6 +576,8 @@ function fs_tool_content_data() {
     $data = array_merge( $data, fs_tool_content_data_16() );
     require_once get_template_directory() . '/inc/tool-content-data-17.php';
     $data = array_merge( $data, fs_tool_content_data_17() );
+    require_once get_template_directory() . '/inc/tool-content-data-18.php';
+    $data = array_merge( $data, fs_tool_content_data_18() );
     /* the live site's slug for this tool differs from the local database's */
     $data['debt-to-income-ratio-calculator'] = $data['debt-to-income-ratio'];
 
