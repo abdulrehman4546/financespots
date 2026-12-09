@@ -117,6 +117,7 @@ function fs_calc2_capital_gains() { fs_tax_data_script(); ?>
     <?php fsl_select( 'cg-hold', 'How long did you hold it?', [ 'long' => 'More than one year (long-term)', 'short' => 'One year or less (short-term)' ], 'long' ); ?>
     <?php fsl_select( 'cg-status', 'Filing status', [ 'single' => 'Single', 'mfj' => 'Married filing jointly', 'hoh' => 'Head of household', 'mfs' => 'Married filing separately' ], 'single' ); ?>
     <?php fsl_field( 'cg-income', 'Other taxable income ($)', 70000, [ 'min' => 0, 'step' => 1000, 'hint' => 'Your taxable income before this sale, after deductions. This sets which rate your gain lands in.' ] ); ?>
+    <?php fsl_field( 'cg-magi', 'Modified adjusted gross income before this sale ($, optional)', '', [ 'step' => 0.01, 'hint' => 'Enter MAGI for Form 8960 before this sale to include an estimate of the net investment income tax on this gain. Leave blank to omit NIIT from the total.' ] ); ?>
     <?php fsl_field( 'cg-state', 'State tax rate on gains (%)', 0, [ 'min' => 0, 'max' => 15, 'step' => 0.1 ] ); ?>
     <?php fsl_field( 'cg-loss', 'Capital losses to offset ($, optional)', 0, [ 'min' => 0, 'step' => 100 ] ); ?>
     <button type="button" class="fsc-btn" id="cg-go">Calculate tax</button>
@@ -125,7 +126,7 @@ function fs_calc2_capital_gains() { fs_tax_data_script(); ?>
   <div>
     <div class="fsc-results" id="cg-results" style="display:none" aria-live="polite">
       <?php
-      fsl_card( 'cg-tax', 'Total tax on this sale', 'primary' );
+      fsl_card( 'cg-tax', 'Estimated tax on this sale', 'primary' );
       fsl_card( 'cg-gain', 'Taxable gain' );
       fsl_card( 'cg-fed', 'Federal capital gains tax' );
       fsl_card( 'cg-niit', 'Net investment income tax (3.8%)' );
@@ -144,21 +145,25 @@ document.addEventListener('DOMContentLoaded',function(){
   var $=FSL.num, M=FSL.money, T=window.FSTAX;
   function calc(){
     var basis=$('cg-basis'), sale=$('cg-sale'), costs=$('cg-costs'), loss=$('cg-loss'), st=FSL.el('cg-status').value, hold=FSL.el('cg-hold').value, inc=$('cg-income'), sr=$('cg-state')/100;
-    if(!FSL.valid(sale>0,'cg-err','Enter the sale price.'))return;
-    var gain=sale-costs-basis-loss, g=Math.max(gain,0), fed=0, bands='';
+    if(!FSL.valid(sale>0 && basis>=0 && costs>=0 && loss>=0 && inc>=0 && sr>=0 && sr<=0.15,'cg-err','Check the price, costs, income and state tax rate.')){ FSL.el('cg-results').style.display='none'; return; }
+    var gain=sale-costs-basis, g=Math.max(gain-loss,0), fed=0, bands='';
     if(g>0){
       if(hold==='short'){ fed=T.tax(inc+g,st)-T.tax(inc,st); bands='Ordinary rates up to '+(T.marginal(inc+g,st)*100)+'%'; }
       else{
-        var z=T.cg[st][0], f=T.cg[st][1], r0=Math.max(Math.min(g,z-inc),0), rest=g-r0, topRoom=Math.max(f-Math.max(inc,z),0), r15=Math.min(rest,Math.max(f-Math.max(inc+r0,z),0)), r20=Math.max(rest-r15,0);
+        var z=T.cg[st][0], f=T.cg[st][1], r0=Math.max(Math.min(g,z-inc),0), rest=g-r0, r15=Math.min(rest,Math.max(f-Math.max(inc+r0,z),0)), r20=Math.max(rest-r15,0);
         fed=r15*0.15+r20*0.20; var parts=[]; if(r0>0)parts.push(M(r0)+' at 0%'); if(r15>0)parts.push(M(r15)+' at 15%'); if(r20>0)parts.push(M(r20)+' at 20%'); bands=parts.join(', ');
       }
     }
-    var niit=g>0?Math.min(g,Math.max(inc+g-T.niit[st],0))*0.038:0, stt=g*sr, total=fed+niit+stt;
-    FSL.set('cg-tax',M(total)); FSL.set('cg-gain',(gain<0?'Loss of ':'')+M(Math.abs(gain)));
-    FSL.set('cg-fed',M(fed)); FSL.set('cg-niit',M(niit)); FSL.set('cg-stt',M(stt));
+    var magiField=FSL.el('cg-magi'), hasMagi=magiField.value!=='' && Number.isFinite(magiField.valueAsNumber);
+    var niit=hasMagi ? Math.min(g,Math.max(magiField.valueAsNumber+g-T.niit[st],0))*0.038 : 0;
+    var stt=g*sr, total=fed+niit+stt;
+    FSL.set('cg-tax',M(total,2)+(hasMagi || !g ? '' : ' excluding NIIT'));
+    FSL.set('cg-gain',gain<0 ? 'Loss of '+M(-gain) : M(g));
+    FSL.set('cg-fed',M(fed)); FSL.set('cg-niit',hasMagi || !g ? M(niit,2) : 'Enter MAGI to estimate'); FSL.set('cg-stt',M(stt));
     FSL.set('cg-eff',g>0?FSL.pct(total/g*100,1):'0%'); FSL.set('cg-net',M(gain-total)); FSL.set('cg-bands',bands||'No tax due');
     FSL.show('cg-results','grid');
-    var note=gain<=0?'You have a capital loss. Losses offset other gains, and up to $3,000 a year can offset ordinary income, with the rest carried forward.':(hold==='long'?'Long-term gains are taxed at 0%, 15% or 20% depending on your total taxable income. For 2026 the 0% rate applies up to '+M(T.cg[st][0])+' of taxable income and the 20% rate starts above '+M(T.cg[st][1])+'.':'Short-term gains are taxed as ordinary income. Holding the asset more than one year can lower the rate.');
+    var note=gain<0?'A net capital loss can offset up to '+M(st==='mfs' ? 1500 : 3000)+' of ordinary income after netting gains and losses. Unused losses may carry forward.':(hold==='long'?'Long-term gains are taxed at 0%, 15% or 20% depending on your total taxable income. For 2026 the 0% rate applies up to '+M(T.cg[st][0])+' of taxable income and the 20% rate starts above '+M(T.cg[st][1])+'.':'Short-term gains are taxed as ordinary income. Holding the asset more than one year can lower the rate.');
+    if(g>0 && hasMagi) note+=' NIIT estimates the tax on this gain assuming no other net investment income. Use Form 8960 if you have other investment income or adjustments.';
     FSL.set('cg-note',note);
   }
   FSL.el('cg-go').addEventListener('click',calc); FSL.bind('fs-cg',calc); calc();

@@ -52,12 +52,12 @@ function fs_calc2_mortgage() { ?>
         <input type="number" id="mg-dpct" value="20" min="0" max="100" step="0.5" inputmode="decimal" aria-label="Down payment percent"><span class="fsl-unit">%</span>
       </div>
     </div>
-    <?php fsl_field( 'mg-rate', 'Interest rate (% APR)', 7.0, [ 'step' => 0.05, 'min' => 0, 'max' => 25, 'hint' => 'Compare with the weekly <a href="https://www.freddiemac.com/pmms" rel="noopener" target="_blank">Freddie Mac average</a>.' ] ); ?>
+    <?php fsl_field( 'mg-rate', 'Loan interest rate (% per year)', 7.0, [ 'step' => 0.05, 'min' => 0, 'max' => 25, 'hint' => 'Use the note rate, before fees. Compare with the weekly <a href="https://www.freddiemac.com/pmms" rel="noopener" target="_blank">Freddie Mac average</a>.' ] ); ?>
     <?php fsl_select( 'mg-term', 'Loan term', [ 30 => '30 years', 25 => '25 years', 20 => '20 years', 15 => '15 years', 10 => '10 years' ], 30 ); ?>
     <?php fsl_field( 'mg-start', 'First payment month', '', [ 'type' => 'month' ] ); ?>
     <?php fsl_field( 'mg-tax', 'Property tax ($ per year)', 4800, [ 'min' => 0, 'step' => 100, 'hint' => 'US average is roughly 1% of home value; check your county.' ] ); ?>
     <?php fsl_field( 'mg-ins', 'Homeowners insurance ($ per year)', 1800, [ 'min' => 0, 'step' => 50 ] ); ?>
-    <?php fsl_field( 'mg-pmi', 'PMI rate (% of loan per year)', 0.6, [ 'min' => 0, 'max' => 3, 'step' => 0.05, 'hint' => 'Charged only when down payment is under 20%; removed once the balance reaches 80% of the home price.' ] ); ?>
+    <?php fsl_field( 'mg-pmi', 'PMI rate (% of loan per year)', 0.6, [ 'min' => 0, 'max' => 3, 'step' => 0.05, 'hint' => 'For this conventional-loan estimate, PMI starts when the down payment is below 20% and stops at 80% of the original home value. Borrower-requested cancellation and automatic termination have different requirements.' ] ); ?>
     <?php fsl_field( 'mg-hoa', 'HOA dues ($ per month)', 0, [ 'min' => 0, 'step' => 10 ] ); ?>
     <h3 class="fsc-section-title">Pay it off faster (optional)</h3>
     <?php fsl_field( 'mg-extra', 'Extra monthly payment ($)', 0, [ 'min' => 0, 'step' => 25 ] ); ?>

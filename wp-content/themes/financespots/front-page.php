@@ -63,7 +63,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
 
                 <!-- Subtitle -->
                 <p class="fs-hero__sub">
-                    <?php echo fs_mod( 'fs_hero_sub', 'Professional-grade financial calculators powered by AI -- covering loans, mortgages, taxes, retirement and crypto. 70+ tools, completely free.' ); ?>
+                    <?php esc_html_e( 'Compare loan costs, estimate taxes, and plan savings with financial calculators and worked examples.', 'financespots' ); ?>
                 </p>
 
                 <!-- CTA Row -->
@@ -85,7 +85,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                 <!-- Facts, not claims -->
                 <div class="fs-hero__social-proof">
                     <div class="fs-hero__social-proof-text">
-                        <span><strong><?php echo (int) wp_count_posts( 'fs_tool' )->publish; ?>+</strong> <?php esc_html_e( 'free calculators. Formulas, examples and sources shown on every tool. No sign-up needed.', 'financespots' ); ?></span>
+                        <span><strong><?php echo (int) wp_count_posts( 'fs_tool' )->publish; ?></strong> <?php esc_html_e( 'published tools. Calculators include formulas, worked examples and sources where applicable.', 'financespots' ); ?></span>
                     </div>
                 </div>
 
@@ -263,12 +263,12 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                 <span class="accent">AI Financial Advisor</span>
             </h2>
             <p class="fs-ai-promo__desc">
-                One dashboard that analyzes your complete financial life -- budget, debt, investments, taxes, retirement, and net worth. All powered by real AI, completely free. Built and run by Keira Lake.
+                Explore budget, debt, investment and retirement scenarios in one dashboard. The optional AI chat sends what you type to Anthropic. Keep identifying details and account numbers out of chat.
             </p>
             <div class="fs-ai-promo__features">
                 <div class="fs-ai-promo__feature">
                     <div class="fs-ai-promo__feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
-                    <span><strong style="color:#e2e8f0">Real AI Chat</strong> -- Ask any finance question, get instant expert answers powered by Claude AI</span>
+                    <span><strong style="color:#e2e8f0">Real AI Chat</strong> -- Ask any finance question, get general educational responses powered by Claude AI</span>
                 </div>
                 <div class="fs-ai-promo__feature">
                     <div class="fs-ai-promo__feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg></div>
@@ -452,7 +452,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
 
         <div class="fs-section-cta" data-animate="fade-up">
             <a href="#tools" class="fs-btn fs-btn--outline">
-                <?php printf( esc_html__( 'View All %d+ Tools', 'financespots' ), wp_count_posts('fs_tool')->publish ); ?>
+                <?php esc_html_e( 'View All Tools', 'financespots' ); ?>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
         </div>
@@ -787,7 +787,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
 $fs_home_faqs = [
     [ 'Are FinanceSpots calculators really free?', 'Yes. Every calculator on FinanceSpots is free to use, with no sign-up and no limit on how many times you use it.' ],
     [ 'How accurate are the results?', 'Each calculator uses the standard published formula for that calculation, and results are checked against hand-worked examples before publishing. Tax brackets, loan limits and similar figures are sourced from the IRS, the CFPB and other primary sources and are updated when those figures change, but you should confirm time-sensitive numbers against the original source before relying on them for a real decision.' ],
-    [ 'Is my data stored when I use a calculator?', 'No. The calculations run in your own browser -- the numbers you enter are not sent to or stored on our servers.' ],
+    [ 'Is my data stored when I use a calculator?', 'Standard calculator inputs stay in your browser. The optional AI chat works separately and sends the message you type to Anthropic.' ],
     [ 'Are the calculators specific to the United States?', 'Most are, especially the tax, retirement and government-loan (FHA/VA/USDA) calculators, which use U.S. rules and figures. General calculators like compound interest or loan payoff are not country-specific.' ],
     [ 'How often are the tax and rate figures updated?', 'Tax brackets, contribution limits and similar figures are updated for each new tax year as the IRS and other agencies publish them. Market rates shown as examples are illustrative and not live rate quotes.' ],
 ];

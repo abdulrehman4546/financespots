@@ -676,35 +676,64 @@ function fs_calc_portfolio() { ?>
     <button class="fsc-btn" onclick="calcPortfolio()">Analyze Portfolio</button>
   </div>
 </div>
+<p id="pf-notice" role="status"></p>
 <div id="pf-results" style="display:none;margin-top:1.5rem">
   <div class="fsc-results" style="grid-template-columns:repeat(3,1fr)">
     <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">Total Value</div><div class="fsc-result-value" id="pf-total">--</div></div>
-    <div class="fsc-result-card"><div class="fsc-result-label">Weighted Return</div><div class="fsc-result-value" id="pf-return">--</div></div>
+    <div class="fsc-result-card"><div class="fsc-result-label">Current-Weight Return Estimate</div><div class="fsc-result-value" id="pf-return">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">Assets</div><div class="fsc-result-value" id="pf-count">--</div></div>
   </div>
   <div id="pf-breakdown" style="margin-top:1rem"></div>
 </div>
 </div>
 <script>
-function addPfRow(){var d=document.createElement('div');d.className='fsc-portfolio-row';d.innerHTML='<input placeholder="Asset" class="pf-name"><input type="number" placeholder="Value ($)" class="pf-value"><input type="number" placeholder="Return %" class="pf-ret" step="0.1">';document.getElementById('pf-rows').appendChild(d);}
+function addPfRow(){var d=document.createElement('div');d.className='fsc-portfolio-row';d.innerHTML='<input placeholder="Asset" class="pf-name"><input type="number" min="0" placeholder="Value ($)" class="pf-value"><input type="number" placeholder="Return %" class="pf-ret" step="0.1">';document.getElementById('pf-rows').appendChild(d);}
 function calcPortfolio(){
-  var rows=document.querySelectorAll('.fsc-portfolio-row');
-  var total=0,wret=0,bd='';
-  rows.forEach(function(r){total+=parseFloat(r.querySelector('.pf-value').value)||0;});
-  rows.forEach(function(r){
-    var n=r.querySelector('.pf-name').value||'Asset';
-    var v=parseFloat(r.querySelector('.pf-value').value)||0;
-    var ret=parseFloat(r.querySelector('.pf-ret').value)||0;
-    if(!v)return;
-    var pct=v/total*100;
-    wret+=ret*pct/100;
-    bd+='<div class="fsc-pf-row"><span>'+n+'</span><div class="fsc-pf-bar-wrap"><div class="fsc-pf-bar" style="width:'+pct+'%"></div></div><span>'+pct.toFixed(1)+'%</span><span>$'+v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'</span></div>';
+  var rows=Array.from(document.querySelectorAll('.fsc-portfolio-row'));
+  var holdings=rows.map(function(row){
+    return {
+      name: row.querySelector('.pf-name').value.trim() || 'Asset',
+      value: row.querySelector('.pf-value').valueAsNumber,
+      rate: row.querySelector('.pf-ret').valueAsNumber
+    };
+  }).filter(function(asset){return Number.isFinite(asset.value) && asset.value>0;});
+  var total=holdings.reduce(function(sum,asset){return sum+asset.value;},0);
+  var results=document.getElementById('pf-results');
+  var notice=document.getElementById('pf-notice');
+  if(rows.some(function(row){return row.querySelector('.pf-value').valueAsNumber<0;}) || !Number.isFinite(total) || total<=0){
+    notice.textContent='Enter at least one positive asset value. This calculator covers long holdings only.';
+    results.style.display='none';
+    return;
+  }
+  var haveRates=holdings.every(function(asset){return Number.isFinite(asset.rate);});
+  var format=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+  var breakdown=document.getElementById('pf-breakdown');
+  breakdown.replaceChildren();
+  holdings.forEach(function(asset){
+    var pct=asset.value/total*100;
+    var line=document.createElement('div');
+    line.className='fsc-pf-row';
+    var name=document.createElement('span');
+    name.textContent=asset.name;
+    var track=document.createElement('div');
+    track.className='fsc-pf-bar-wrap';
+    var bar=document.createElement('div');
+    bar.className='fsc-pf-bar';
+    bar.style.width=pct+'%';
+    track.appendChild(bar);
+    var share=document.createElement('span');
+    share.textContent=pct.toFixed(1)+'%';
+    var value=document.createElement('span');
+    value.textContent=format.format(asset.value);
+    line.append(name, track, share, value);
+    breakdown.appendChild(line);
   });
-  document.getElementById('pf-total').textContent='$'+total.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  document.getElementById('pf-return').textContent=wret.toFixed(2)+'%';
-  document.getElementById('pf-count').textContent=rows.length;
-  document.getElementById('pf-breakdown').innerHTML=bd;
-  document.getElementById('pf-results').style.display='block';
+  var weighted=haveRates ? holdings.reduce(function(sum,asset){return sum+asset.rate*(asset.value/total);},0) : null;
+  document.getElementById('pf-total').textContent=format.format(total);
+  document.getElementById('pf-return').textContent=haveRates ? weighted.toFixed(2)+'%' : 'Add returns for all assets';
+  document.getElementById('pf-count').textContent=holdings.length;
+  notice.textContent='';
+  results.style.display='block';
 }
 </script>
 <?php }

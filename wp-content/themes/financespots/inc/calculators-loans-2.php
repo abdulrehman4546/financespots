@@ -183,7 +183,7 @@ function fs_calc2_amortization() { ?>
 <div class="fsc-grid">
   <div class="fsc-inputs">
     <?php fsl_field( 'am-amount', 'Loan amount ($)', 250000, [ 'min' => 100, 'step' => 1000 ] ); ?>
-    <?php fsl_field( 'am-rate', 'Interest rate (% APR)', 7.0, [ 'min' => 0, 'max' => 40, 'step' => 0.05 ] ); ?>
+    <?php fsl_field( 'am-rate', 'Loan interest rate (% per year)', 7.0, [ 'min' => 0, 'max' => 40, 'step' => 0.05 ] ); ?>
     <div class="fsl-row2">
       <?php fsl_field( 'am-years', 'Term: years', 30, [ 'min' => 0, 'max' => 50, 'step' => 1 ] ); ?>
       <?php fsl_field( 'am-months', 'and months', 0, [ 'min' => 0, 'max' => 11, 'step' => 1 ] ); ?>

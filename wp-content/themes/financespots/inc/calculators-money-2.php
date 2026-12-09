@@ -399,7 +399,9 @@ function fs_calc2_se_tax() { fs_tax_data_script(); ?>
 <div class="fsc-grid">
   <div class="fsc-inputs">
     <?php fsl_field( 'se-profit', 'Net self-employment profit ($)', 80000, [ 'min' => 0, 'step' => 1000, 'hint' => 'Revenue minus business expenses (Schedule C line 31).' ] ); ?>
-    <?php fsl_field( 'se-wages', 'W-2 wages from a job, if any ($)', 0, [ 'min' => 0, 'step' => 1000, 'hint' => 'Wages count toward the Social Security wage base.' ] ); ?>
+    <?php fsl_field( 'se-wages', 'Household taxable W-2 wages ($)', 0, [ 'min' => 0, 'step' => 0.01, 'hint' => 'Use Box 1. For a joint estimate, include both spouses.' ] ); ?>
+    <?php fsl_field( 'se-ss-wages', 'Your Social Security wages ($)', '', [ 'min' => 0, 'step' => 0.01, 'hint' => 'Use your own W-2 Box 3 wages and Social Security tips. Leave blank to use taxable wages for a single return. Enter your own figure on a joint return.' ] ); ?>
+    <?php fsl_field( 'se-med-wages', 'Household Medicare wages ($)', '', [ 'min' => 0, 'step' => 0.01, 'hint' => 'Use Box 5. Include both spouses for a joint return. Leave blank to use household taxable wages.' ] ); ?>
     <?php fsl_select( 'se-status', 'Filing status', [ 'single' => 'Single', 'mfj' => 'Married filing jointly', 'hoh' => 'Head of household', 'mfs' => 'Married filing separately' ], 'single' ); ?>
     <?php fsl_check( 'se-inc', 'Also estimate income tax (standard deduction, no other income)', true ); ?>
     <button type="button" class="fsc-btn" id="se-go">Calculate</button>
@@ -412,10 +414,11 @@ function fs_calc2_se_tax() { fs_tax_data_script(); ?>
       fsl_card( 'se-rate', 'Effective SE tax rate' );
       fsl_card( 'se-half', 'Deductible half of SE tax' );
       fsl_card( 'se-ss', 'Social Security part (12.4%)' );
-      fsl_card( 'se-med', 'Medicare part (2.9% + 0.9%)' );
+      fsl_card( 'se-med', 'Schedule SE Medicare (2.9%)' );
+      fsl_card( 'se-add-med', 'Additional Medicare Tax on self-employment' );
       fsl_card( 'se-inctax', 'Estimated federal income tax', 'secondary' );
       fsl_card( 'se-total', 'Total to set aside per year', 'gold' );
-      fsl_card( 'se-q', 'Quarterly estimated payment' );
+      fsl_card( 'se-q', 'One-quarter share before withholding' );
       ?>
     </div>
     <p class="fsl-note" id="se-note"></p>
@@ -427,15 +430,23 @@ document.addEventListener('DOMContentLoaded',function(){
   var $=FSL.num, M=FSL.money, T=window.FSTAX;
   function calc(){
     var profit=$('se-profit'), wages=$('se-wages'), st=FSL.el('se-status').value;
-    if(!FSL.valid(profit>0,'se-err','Enter your net self-employment profit.'))return;
-    var ne=profit*0.9235, ssRoom=Math.max(T.ssBase-wages,0), ss=Math.min(ne,ssRoom)*0.124, med=ne*0.029;
-    var thr=T.niit[st], addl=Math.max(ne+wages-thr,0), addlMed=Math.min(addl,ne)*0.009, seTax=ss+med+addlMed, half=seTax/2;
+    var ssInput=FSL.el('se-ss-wages'), medInput=FSL.el('se-med-wages');
+    var ssWages=ssInput.value==='' ? wages : $('se-ss-wages');
+    var medWages=medInput.value==='' ? wages : $('se-med-wages');
+    var valid=profit>=0 && wages>=0 && ssWages>=0 && medWages>=0 && FSL.el('se-profit').value!=='';
+    if(!FSL.valid(valid,'se-err','Enter non-negative profit and wage amounts.')){ FSL.el('se-results').style.display='none'; return; }
+    if(!FSL.valid(st!=='mfj' || wages===0 || ssInput.value!=='','se-err','Enter your own Social Security wages for a joint return.')){ FSL.el('se-results').style.display='none'; return; }
+    var earnings=profit*0.9235;
+    var ne=earnings>=400 ? earnings : 0;
+    var ss=Math.min(ne,Math.max(T.ssBase-ssWages,0))*0.124;
+    var med=ne*0.029, seTax=ss+med, half=seTax/2;
+    var addlMed=Math.min(ne,Math.max(ne+medWages-T.niit[st],0))*0.009;
     var inc=0; if(FSL.el('se-inc').checked){ var ti=Math.max(profit+wages-half-T.std[st],0); inc=T.tax(ti,st); }
-    var total=seTax+inc;
-    FSL.set('se-tax',M(seTax,2)); FSL.set('se-rate',FSL.pct(seTax/profit*100,2)); FSL.set('se-half',M(half,2)); FSL.set('se-ss',M(ss,2)); FSL.set('se-med',M(med+addlMed,2));
+    var total=seTax+addlMed+inc;
+    FSL.set('se-tax',M(seTax,2)); FSL.set('se-rate',FSL.pct(profit>0 ? seTax/profit*100 : 0,2)); FSL.set('se-half',M(half,2)); FSL.set('se-ss',M(ss,2)); FSL.set('se-med',M(med,2)); FSL.set('se-add-med',M(addlMed,2));
     FSL.set('se-inctax',FSL.el('se-inc').checked?M(inc):'Not included'); FSL.set('se-total',M(total)); FSL.set('se-q',M(total/4,2)+' each quarter');
     FSL.show('se-results','grid');
-    FSL.set('se-note','Self-employed people pay both the employee and employer halves of Social Security and Medicare, 15.3% on 92.35% of net profit, with Social Security stopping at the 2026 wage base of $184,500. You can deduct half of the SE tax from income. The income tax estimate uses the 2026 standard deduction and brackets, and ignores the qualified business income deduction, which may lower it.');
+    FSL.set('se-note','For ordinary Schedule C profit, Schedule SE tax generally starts at $400 of adjusted net earnings. Additional Medicare Tax on self-employment is shown separately and excluded from the half-SE deduction. The federal estimate uses 2026 brackets and the standard deduction, before withholding or credits, and excludes the qualified business income deduction and any Additional Medicare Tax on wages.');
   }
   FSL.el('se-go').addEventListener('click',calc); FSL.bind('fs-se',calc); calc();
 });

@@ -286,13 +286,12 @@ function fs_add_schema_markup() {
             '@context'    => 'https://schema.org',
             '@type'       => 'AboutPage',
             'name'        => 'About FinanceSpots',
-            'description' => 'FinanceSpots is a free platform built by Keira Lake to give everyone access to professional-grade financial tools and education.',
+            'description' => 'FinanceSpots publishes financial calculators and educational guides.',
             'url'         => home_url('/about/'),
             'mainEntity'  => [
                 '@type'  => 'Organization',
                 'name'   => 'FinanceSpots',
                 'url'    => home_url('/'),
-                'founder' => [ '@type' => 'Person', 'name' => 'Abdul', 'url' => home_url( '/about/' ) ],
             ],
         ];
     }
@@ -1021,7 +1020,7 @@ function fs_get_ai_features() {
 /** How it works steps */
 function fs_get_steps() {
     return [
-        [ 'num' => '01', 'title' => 'Choose Your Tool',   'desc' => 'Browse 55+ finance tools organized by category. Use our smart search to find what you need instantly.' ],
+        [ 'num' => '01', 'title' => 'Choose Your Tool',   'desc' => 'Browse the finance tools by category or search for a specific calculator.' ],
         [ 'num' => '02', 'title' => 'Enter Your Data',    'desc' => 'Input your financial details into our clean, guided forms. Tooltips explain every field.' ],
         [ 'num' => '03', 'title' => 'Get AI Insights',    'desc' => 'Receive instant results plus AI-generated insights, comparisons, and personalized recommendations.' ],
         [ 'num' => '04', 'title' => 'Plan & Take Action', 'desc' => 'Export your results, save scenarios, or share with your financial advisor -- all for free.' ],
@@ -1045,7 +1044,7 @@ function fs_get_features() {
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $path . '</svg>';
     };
     return [
-        [ 'icon' => $svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'), 'title' => 'Instant Results',       'desc' => 'Every calculation is instant -- no waiting, no server calls. Results update in real-time as you type.' ],
+        [ 'icon' => $svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'), 'title' => 'Instant Results',       'desc' => 'Standard calculators update in your browser as you type. Optional AI chat is a separate service.' ],
         [ 'icon' => $svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'), 'title' => 'Transparent Math',        'desc' => 'Every calculator shows its formula, a worked example and its sources, so you can check the result yourself.' ],
         [ 'icon' => $svg('<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'), 'title' => 'Completely Free',       'desc' => 'Every tool, every feature, every calculation -- completely free forever. No account required.' ],
         [ 'icon' => $svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/>'), 'title' => 'Works Everywhere',      'desc' => 'Perfectly optimized for desktop, tablet, and mobile. Use our tools anywhere, anytime.' ],
@@ -1664,7 +1663,7 @@ function fs_main_pages_seo() {
         ],
         'about'      => [
             'title' => 'About FinanceSpots -- Free Finance Tools Built for Everyone',
-            'desc'  => 'FinanceSpots was built by Keira Lake to make professional-grade financial tools free and accessible to everyone. Learn about our mission, tools and team.',
+            'desc'  => 'Learn how FinanceSpots builds financial calculators, chooses sources and handles corrections.',
             'kw'    => 'about financespots',
         ],
         'contact'    => [
@@ -3548,7 +3547,12 @@ add_action( 'wp_head', function() {
     echo '<meta name="google-adsense-account" content="' . esc_attr( $adsense_id ) . '">' . "\n";
     /* AdSense policy: no ads on screens without publisher content. Skip the loader on error, search, thin utility and app pages. */
     $slug = is_singular() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
-    if ( is_404() || is_search() || in_array( $slug, [ 'pricing', 'pro-success', 'ai-financial-dashboard' ], true ) ) return;
+    $utility_pages = [
+        'pricing', 'pro-success', 'contact', 'privacy-policy', 'terms-of-service', 'terms',
+        'login', 'register', 'my-account', 'account', 'ai-financial-dashboard', 'live-currency-converter',
+    ];
+    if ( is_404() || is_search() || is_preview() || in_array( $slug, $utility_pages, true ) ) return;
+    if ( is_singular( 'fs_tool' ) && function_exists( 'fs_tool_noindex_slugs' ) && in_array( $slug, fs_tool_noindex_slugs(), true ) ) return;
     /* Until a visitor accepts the cookie banner, ask for non-personalized ads only */
     echo '<script>try{if(localStorage.getItem("fs_cookie_consent")!=="accepted"){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1;}}catch(e){}</script>' . "\n";
     echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . esc_attr( $adsense_id ) . '" crossorigin="anonymous"></script>' . "\n";
@@ -3564,11 +3568,11 @@ add_action( 'wp_footer', function() {
                 <span class="fs-cookie-banner__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10.5" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="13" cy="15" r="1"/></svg></span>
                 <div>
                     <strong>We use cookies</strong>
-                    <span>We use cookies to run the site and to show ads. Accept to allow personalized ads; Decline shows non-personalized ads only. Details are in our <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">Privacy Policy</a>.</span>
+                    <span>Choose a cookie preference for this site. Where applicable, Google asks for advertising consent separately. Details are in our <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">Privacy Policy</a>.</span>
                 </div>
             </div>
             <div class="fs-cookie-banner__actions">
-                <button class="fs-cookie-btn fs-cookie-btn--accept" id="fs-cookie-accept">Accept All</button>
+                <button class="fs-cookie-btn fs-cookie-btn--accept" id="fs-cookie-accept">Accept</button>
                 <button class="fs-cookie-btn fs-cookie-btn--decline" id="fs-cookie-decline">Decline</button>
             </div>
         </div>

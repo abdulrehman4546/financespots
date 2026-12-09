@@ -52,18 +52,9 @@ get_header();
     <!-- Founder -->
     <section class="fs-about-section fs-about-section--dark">
         <div class="container">
-            <div class="fs-about-founder">
-                <div class="fs-about-founder__avatar">
-                    <img src="https://financespots.com/wp-content/uploads/2026/11/keira-lake-author-photo.png" alt="Keira Lake" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
-                </div>
-                <div class="fs-about-founder__content">
-                    <span class="fs-badge fs-badge--green">&#128075; Founder & Financial Content Reviewer</span>
-                    <h2 class="fs-about-founder__name">Keira Lake</h2>
-                    <p class="fs-about-founder__role">Founder, FinanceSpots &middot; Dorchester, England, UK</p>
-                    <p>FinanceSpots is built and run by Keira Lake, who is personally responsible for every calculator, every guide and every number published on this site. Every figure is checked directly against a primary source — IRS publications and revenue procedures, the Social Security Administration, the CFPB, and current Treasury and Federal Reserve data — and every calculator is tested against independent, hand-worked examples before it goes live. She is AAT (Association of Accounting Technicians) Level 2 qualified and currently training toward AAT Level 3, and works professionally as a Financial Assistant at Dorchester Town Council and as a Bookkeeper and Internal Auditor at Fluid Financial Services, where her day-to-day work includes bank reconciliations, invoicing, VAT checks, and financial audits for UK local-government bodies. She is also a Co-Founder of Young Voices of AAT and serves as an AAT Advocate.</p>
-                    <p>FinanceSpots is not a licensed financial adviser, tax professional or lender, and nothing here is personal advice. All U.S.-specific figures (tax brackets, contribution limits, benefit amounts) are sourced and checked directly against primary agencies such as the IRS, Social Security Administration, and CFPB. You can read our full fact-checking and correction process in our <a href="<?php echo esc_url(home_url('/editorial-policy/')); ?>" style="color:#10B981;">editorial policy</a>, or reach out any time at <a href="mailto:info@financespots.com" style="color:#10B981;">info@financespots.com</a>.</p>
-                    <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="fs-about-contact-btn">Get In Touch &rarr;</a>
-                </div>
+            <div class="fs-about-section-header">
+                <h2>How FinanceSpots checks its tools</h2>
+                <p>Calculator pages document their inputs, assumptions and worked examples. For U.S. taxes, loans and benefits, we use sources such as the IRS, Social Security Administration and CFPB. Read our <a href="<?php echo esc_url( home_url( '/editorial-policy/' ) ); ?>">editorial policy</a> for how we publish updates and handle corrections.</p>
             </div>
         </div>
     </section>
@@ -190,26 +181,6 @@ get_header();
 .fs-about-cta__inner p{color:#94A3B8;font-size:1rem;line-height:1.7;margin-bottom:28px;}
 </style>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "name": "Keira Lake",
-      "jobTitle": "Founder & Financial Content Reviewer",
-      "worksFor": { "@type": "Organization", "name": "FinanceSpots" },
-      "url": "<?php echo esc_url( home_url( '/about/' ) ); ?>",
-      "description": "Contributing writer and financial content reviewer at FinanceSpots. AAT Level 2 qualified, training toward AAT Level 3. Works as a Financial Assistant at Dorchester Town Council and as a Bookkeeper and Internal Auditor at Fluid Financial Services.",
-      "alumniOf": { "@type": "EducationalOrganization", "name": "AAT (Association of Accounting Technicians)" },
-      "hasCredential": {
-        "@type": "EducationalOccupationalCredential",
-        "credentialCategory": "AAT Level 2 Accounting Qualification",
-        "recognizedBy": { "@type": "Organization", "name": "Association of Accounting Technicians (AAT)" }
-      }
-    }
-  ]
-}
-</script>
+
 
 <?php get_footer(); ?>
