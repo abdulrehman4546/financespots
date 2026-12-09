@@ -76,8 +76,8 @@ function fs_tool_content_data_6() {
     'live-currency-converter' => [
         'focus'     => 'currency converter',
         'secondary' => [ 'live currency converter', 'exchange rate calculator', 'usd to eur', 'foreign exchange rate converter' ],
-        'title'     => 'Live Currency Converter (2026)',
-        'meta'      => 'Free currency converter with live European Central Bank reference rates for 20 major currencies. See the rate, inverse rate and converted amount instantly.',
+        'title'     => 'Currency Converter -- 20 Live Exchange Rates',
+        'meta'      => 'Free currency converter: live ECB reference rates for 20 major currencies, updated daily. See the rate, inverse rate and converted amount instantly.',
         'excerpt'   => 'Convert between 20 major currencies using current European Central Bank reference rates.',
         'answer'    => 'Enter an amount, pick two currencies and the converter multiplies by the current reference rate. For example, if 1 USD equals 0.89 EUR, then $1,000 converts to €890. The tool loads the latest European Central Bank rates each time you open it and shows the date.',
         'steps'     => [ 'Enter the amount you want to convert.', 'Choose the currency you are converting from and to.', 'Read the converted amount, the exchange rate and the inverse rate.', 'Use Swap to reverse the direction.' ],

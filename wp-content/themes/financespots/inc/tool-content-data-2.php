@@ -210,7 +210,7 @@ function fs_tool_content_data_2() {
             [ 'IRS: 2026 401(k) and IRA limits', 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500' ],
             [ 'Investor.gov: Invest for your goals', 'https://www.investor.gov/introduction-investing/investing-basics/invest-your-goals' ],
         ],
-        'related'   => [ '401k-calculator', 'compound-interest-calculator', 'net-worth-calculator', 'savings-goal-calculator', 'risk-assessment-tool' ],
+        'related'   => [ '401k-calculator', '2027-401k-ira-contribution-limit-calculator', 'compound-interest-calculator', 'net-worth-calculator', 'savings-goal-calculator', 'risk-assessment-tool' ],
     ],
 
     /* ───────────────────────── 401(k) ───────────────────────── */
@@ -262,7 +262,7 @@ function fs_tool_content_data_2() {
             [ 'IRS: 401(k) limit increases to $24,500 for 2026', 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500' ],
             [ 'IRS: Retirement topics, catch-up contributions', 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-catch-up-contributions' ],
         ],
-        'related'   => [ 'retirement-savings-calculator', 'compound-interest-calculator', 'income-tax-calculator', 'net-worth-calculator' ],
+        'related'   => [ 'retirement-savings-calculator', '2027-401k-ira-contribution-limit-calculator', 'compound-interest-calculator', 'income-tax-calculator', 'net-worth-calculator' ],
     ],
 
     /* ───────────────────────── SAVINGS GOAL ───────────────────────── */
@@ -594,7 +594,7 @@ function fs_tool_content_data_2() {
             [ 'IRS: Roth IRAs', 'https://www.irs.gov/retirement-plans/roth-iras' ],
             [ 'IRS: Retirement topics, catch-up contributions', 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-catch-up-contributions' ],
         ],
-        'related'   => [ '401k-calculator', 'retirement-savings-calculator', 'compound-interest-calculator', 'income-tax-calculator' ],
+        'related'   => [ '401k-calculator', 'retirement-savings-calculator', '2027-401k-ira-contribution-limit-calculator', 'compound-interest-calculator', 'income-tax-calculator' ],
     ],
 
     /* ───────────────────────── NFT ROI ───────────────────────── */

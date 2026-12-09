@@ -323,8 +323,8 @@ function fs_tool_content_data_12() {
     '2027-401k-ira-contribution-limit-calculator' => [
         'focus'     => '2027 401k contribution limit calculator',
         'secondary' => [ '2027 IRA contribution limit', '401k catch-up 2027', 'age 60 to 63 super catch-up', 'IRS Notice 2026-66', 'mandatory Roth catch-up 2027' ],
-        'title'     => '2027 401(k) & IRA Contribution Limit Calculator',
-        'meta'      => 'Free 2027 401(k) and IRA contribution limit calculator: your exact limit by age, including the 60-63 super catch-up and the mandatory Roth catch-up rule.',
+        'title'     => '2027 401(k) Limit: $25,500 + Catch-Up Calculator',
+        'meta'      => 'See your exact 2027 401(k)/IRA limit by age in seconds -- $25,500 base, up to $37,250 with the age 60-63 super catch-up. Free, no sign-up.',
         'excerpt'   => 'Enter your age and prior-year wages to see your exact 2027 401(k) or IRA contribution limit, including catch-up tiers and the mandatory Roth catch-up rule.',
         'answer'    => 'For 2027, the IRS set the 401(k)/403(b)/governmental 457/TSP limit at $25,500, with an $8,500 catch-up at age 50+ ($34,000 total) and a higher $11,750 "super" catch-up for ages 60-63 only ($37,250 total). The IRA limit stays at $7,500, with a $1,100 catch-up at 50+. If your 2026 FICA wages topped $155,000, your entire catch-up must be made as Roth (after-tax), not pre-tax.',
         'steps'     => [
