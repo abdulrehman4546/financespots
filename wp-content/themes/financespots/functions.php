@@ -5351,10 +5351,26 @@ add_action( 'init', function () {
    in-article comparison image is uploaded here and its URL spliced
    into the content. */
 add_action( 'init', function () {
-    if ( get_option( 'fs_recast_vs_refi_v1' ) ) return;
+    if ( get_option( 'fs_recast_vs_refi_v2' ) ) return;
 
     $slug = 'mortgage-recast-vs-refinance';
-    if ( ! get_page_by_path( $slug, OBJECT, 'post' ) ) {
+    $existing_post = get_page_by_path( $slug, OBJECT, 'post' );
+    if ( $existing_post && ! has_post_thumbnail( $existing_post->ID ) ) {
+        $cover_src = get_template_directory() . '/assets/images/posts/' . $slug . '.jpg';
+        if ( file_exists( $cover_src ) ) {
+            $cover_up = wp_upload_bits( $slug . '-cover.jpg', null, file_get_contents( $cover_src ) );
+            if ( empty( $cover_up['error'] ) ) {
+                require_once ABSPATH . 'wp-admin/includes/image.php';
+                $cover_att = wp_insert_attachment( [ 'post_mime_type' => 'image/jpeg', 'post_title' => get_the_title( $existing_post->ID ), 'post_status' => 'inherit' ], $cover_up['file'], $existing_post->ID );
+                if ( $cover_att && ! is_wp_error( $cover_att ) ) {
+                    wp_update_attachment_metadata( $cover_att, wp_generate_attachment_metadata( $cover_att, $cover_up['file'] ) );
+                    update_post_meta( $cover_att, '_wp_attachment_image_alt', get_the_title( $existing_post->ID ) );
+                    set_post_thumbnail( $existing_post->ID, $cover_att );
+                }
+            }
+        }
+    }
+    if ( ! $existing_post ) {
         $comparison_img_url = '';
         $src = get_template_directory() . '/assets/images/posts/mortgage-recast-vs-refinance-comparison.jpg';
         if ( file_exists( $src ) ) {
@@ -5483,6 +5499,26 @@ EOT;
             update_post_meta( $post_id, 'rank_math_og_description', $desc );
             update_post_meta( $post_id, 'rank_math_twitter_title', $title );
             update_post_meta( $post_id, 'rank_math_twitter_description', $desc );
+
+            /* Set the real cover directly -- inc/post-covers.php's auto-attach
+               hook is gated by a version flag already marked done from an
+               earlier run, so it silently skips every post added after that
+               point. Attaching here avoids depending on that stale gate. */
+            if ( ! has_post_thumbnail( $post_id ) ) {
+                $cover_src = get_template_directory() . '/assets/images/posts/' . $slug . '.jpg';
+                if ( file_exists( $cover_src ) ) {
+                    $cover_up = wp_upload_bits( $slug . '-cover.jpg', null, file_get_contents( $cover_src ) );
+                    if ( empty( $cover_up['error'] ) ) {
+                        require_once ABSPATH . 'wp-admin/includes/image.php';
+                        $cover_att = wp_insert_attachment( [ 'post_mime_type' => 'image/jpeg', 'post_title' => get_the_title( $post_id ), 'post_status' => 'inherit' ], $cover_up['file'], $post_id );
+                        if ( $cover_att && ! is_wp_error( $cover_att ) ) {
+                            wp_update_attachment_metadata( $cover_att, wp_generate_attachment_metadata( $cover_att, $cover_up['file'] ) );
+                            update_post_meta( $cover_att, '_wp_attachment_image_alt', get_the_title( $post_id ) );
+                            set_post_thumbnail( $post_id, $cover_att );
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -5491,5 +5527,5 @@ EOT;
     }
     wp_remote_get( 'https://www.bing.com/ping?sitemap=' . urlencode( home_url( '/sitemap_index.xml' ) ), [ 'timeout' => 5, 'blocking' => false ] );
 
-    update_option( 'fs_recast_vs_refi_v1', true );
+    update_option( 'fs_recast_vs_refi_v2', true );
 }, 60 );
