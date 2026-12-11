@@ -599,10 +599,10 @@ function fs_tool_content_data_2() {
 
     /* ───────────────────────── NFT ROI ───────────────────────── */
     'nft-roi-calculator' => [
-        'focus'     => 'NFT ROI calculator',
-        'secondary' => [ 'NFT profit calculator', 'NFT flip calculator', 'NFT marketplace fee calculator', 'NFT royalty calculator', 'NFT break even price' ],
-        'title'     => 'NFT ROI Calculator with Fees & Royalties',
-        'meta'      => 'Free NFT ROI calculator: enter mint price, gas, marketplace fee and royalty to see real profit, break-even price and annualized return.',
+        'focus'     => 'NFT profit calculator',
+        'secondary' => [ 'NFT ROI calculator', 'NFT flip calculator', 'NFT marketplace fee calculator', 'NFT royalty calculator', 'NFT break even price' ],
+        'title'     => 'NFT Profit Calculator (ROI, Fees & Royalties)',
+        'meta'      => 'Free NFT profit calculator: enter mint price, gas, marketplace fee and royalty to see your real NFT profit, ROI, break-even price and annualized return.',
         'excerpt'   => 'See your real NFT profit after gas fees, marketplace fees and creator royalties, plus the break-even sale price and annualized return.',
         'answer'    => 'Buying an NFT for $500 with $15 of gas and selling it for $900 with a 2.5% marketplace fee, 5% royalty and $10 gas nets $307.50 after fees, a 59.7% ROI. You must sell above $567.57 just to break even. A $300 sale of the same NFT loses $247.50.',
         'steps'     => [

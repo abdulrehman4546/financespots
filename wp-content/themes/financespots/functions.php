@@ -5529,3 +5529,21 @@ EOT;
 
     update_option( 'fs_recast_vs_refi_v2', true );
 }, 60 );
+
+/* One-off: "nft profit" is the single highest-impression query on the
+   NFT ROI tool (300+ impressions/28d) but the page title/H1 never said
+   "profit", only "ROI" -- retitle to match the actual search demand. */
+add_action( 'init', function () {
+    if ( get_option( 'fs_nft_profit_retitle_v1' ) ) return;
+    $post = get_page_by_path( 'nft-roi-calculator', OBJECT, 'fs_tool' );
+    if ( $post ) {
+        wp_update_post( [
+            'ID'         => $post->ID,
+            'post_title' => 'NFT Profit Calculator (ROI, Fees & Royalties)',
+        ] );
+    }
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    update_option( 'fs_nft_profit_retitle_v1', true );
+}, 61 );
