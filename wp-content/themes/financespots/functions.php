@@ -202,7 +202,7 @@ function fs_add_schema_markup() {
             'inLanguage'          => 'en-US',
             'isAccessibleForFree' => true,
             'offers'              => [ '@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD' ],
-            'author'              => [ '@type' => 'Person', 'name' => 'Abdul', 'url' => home_url( '/about/' ) ],
+            'author'              => [ '@type' => 'Organization', 'name' => 'FinanceSpots', 'url' => home_url( '/about/' ) ],
             'publisher'           => [ '@type' => 'Organization', 'name' => 'FinanceSpots', 'url' => home_url( '/' ) ],
             'dateModified'        => get_the_modified_date( 'c' ),
         ];

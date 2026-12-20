@@ -629,29 +629,38 @@ function fs_calc_dca( $title ) { ?>
 <div class="fsc-wrap">
 <div class="fsc-grid">
   <div class="fsc-inputs">
-    <div class="fsc-field"><label>Asset Name</label><input type="text" id="dca-asset" value="Bitcoin (BTC)"></div>
-    <div class="fsc-field"><label>Monthly Investment ($)</label><input type="number" id="dca-monthly" value="200"></div>
-    <div class="fsc-field"><label>Duration (Months)</label><input type="number" id="dca-months" value="24"></div>
-    <div class="fsc-field"><label>Expected Annual Return (%)</label><input type="number" id="dca-rate" value="25" step="1"></div>
-    <div class="fsc-field"><label>Current Price ($)</label><input type="number" id="dca-price" value="60000"></div>
+    <div class="fsc-field"><label for="dca-monthly">Monthly Investment ($)</label><input type="number" id="dca-monthly" value="200" min="0.01" step="0.01"></div>
+    <div class="fsc-field"><label for="dca-months">Duration (Months)</label><input type="number" id="dca-months" value="24" min="1" step="1"></div>
+    <div class="fsc-field"><label for="dca-rate">Assumed Annual Return (%)</label><input type="number" id="dca-rate" value="6" min="-100" step="any"></div>
+    <p class="fsl-hint">This model adds each contribution at the end of the month and uses a fixed monthly rate. Try zero or a negative rate to compare outcomes.</p>
     <button class="fsc-btn" onclick="calcDCA()">Calculate</button>
   </div>
+  <p class="fsl-error" id="dca-err" role="alert" style="display:none"></p>
   <div class="fsc-results" id="dca-results" style="display:none">
-    <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">Portfolio Value</div><div class="fsc-result-value" id="dca-value">--</div></div>
+    <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">Estimated Ending Value</div><div class="fsc-result-value" id="dca-value">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">Total Invested</div><div class="fsc-result-value" id="dca-invested">--</div></div>
-    <div class="fsc-result-card"><div class="fsc-result-label">Total Profit</div><div class="fsc-result-value" id="dca-profit">--</div></div>
+    <div class="fsc-result-card"><div class="fsc-result-label">Estimated Gain or Loss</div><div class="fsc-result-value" id="dca-profit">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">ROI</div><div class="fsc-result-value" id="dca-roi">--</div></div>
   </div>
 </div></div>
 <script>
 function calcDCA(){
-  var m=parseFloat(document.getElementById('dca-monthly').value)||0;
-  var months=parseFloat(document.getElementById('dca-months').value)||1;
-  var r=parseFloat(document.getElementById('dca-rate').value)/100/12;
-  var invested=m*months;
-  var value=m*(Math.pow(1+r,months)-1)/r;
+  var m=FSL.el('dca-monthly').valueAsNumber;
+  var months=FSL.el('dca-months').valueAsNumber;
+  var annual=FSL.el('dca-rate').valueAsNumber;
+  var valid=Number.isFinite(m) && m>0 && Number.isSafeInteger(months) && months>0 && Number.isFinite(annual) && annual>=-100;
+  if(!FSL.valid(valid,'dca-err','Enter a positive monthly amount, a whole number of months and an annual return of at least −100%.')){
+    FSL.el('dca-results').style.display='none';
+    return;
+  }
+  var r=annual/1200, invested=m*months;
+  var value=r===0 ? invested : m*Math.expm1(months*Math.log1p(r))/r;
+  if(!FSL.valid(Number.isFinite(value) && Number.isFinite(invested),'dca-err','These inputs exceed the range this calculator can display.')){
+    FSL.el('dca-results').style.display='none';
+    return;
+  }
   var profit=value-invested;
-  var fmt=function(v){return '$'+v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
+  var fmt=function(value){return FSL.money(value,2);};
   document.getElementById('dca-value').textContent=fmt(value);
   document.getElementById('dca-invested').textContent=fmt(invested);
   document.getElementById('dca-profit').textContent=fmt(profit);
@@ -667,11 +676,11 @@ function calcDCA(){
 function fs_calc_portfolio() { ?>
 <div class="fsc-wrap">
 <div class="fsc-inputs">
-  <p style="color:rgba(255,255,255,.6);margin-bottom:1rem;font-size:.9rem">Enter holdings to analyze your portfolio allocation and value.</p>
+  <p style="color:rgba(255,255,255,.6);margin-bottom:1rem;font-size:.9rem">Enter holding values from the same date to see your allocation. For a return scenario, use the same return period for every holding.</p>
   <div id="pf-rows">
-    <div class="fsc-portfolio-row"><input placeholder="Asset (e.g. AAPL)" class="pf-name"><input type="number" placeholder="Value ($)" class="pf-value"><input type="number" placeholder="Return %" class="pf-ret" step="0.1"></div>
-    <div class="fsc-portfolio-row"><input placeholder="Asset (e.g. BTC)" class="pf-name"><input type="number" placeholder="Value ($)" class="pf-value"><input type="number" placeholder="Return %" class="pf-ret" step="0.1"></div>
-    <div class="fsc-portfolio-row"><input placeholder="Asset (e.g. Gold)" class="pf-name"><input type="number" placeholder="Value ($)" class="pf-value"><input type="number" placeholder="Return %" class="pf-ret" step="0.1"></div>
+    <div class="fsc-portfolio-row"><input placeholder="Asset (e.g. AAPL)" aria-label="Holding name" class="pf-name"><input type="number" placeholder="Value ($)" aria-label="Holding value ($)" class="pf-value"><input type="number" placeholder="Return %" aria-label="Assumed return (%)" class="pf-ret" step="0.1"></div>
+    <div class="fsc-portfolio-row"><input placeholder="Asset (e.g. BTC)" aria-label="Holding name" class="pf-name"><input type="number" placeholder="Value ($)" aria-label="Holding value ($)" class="pf-value"><input type="number" placeholder="Return %" aria-label="Assumed return (%)" class="pf-ret" step="0.1"></div>
+    <div class="fsc-portfolio-row"><input placeholder="Asset (e.g. Gold)" aria-label="Holding name" class="pf-name"><input type="number" placeholder="Value ($)" aria-label="Holding value ($)" class="pf-value"><input type="number" placeholder="Return %" aria-label="Assumed return (%)" class="pf-ret" step="0.1"></div>
   </div>
   <div style="display:flex;gap:.75rem;margin-top:.75rem">
     <button class="fsc-btn fsc-btn--sm" onclick="addPfRow()">+ Add Asset</button>
@@ -689,7 +698,7 @@ function fs_calc_portfolio() { ?>
 </div>
 </div>
 <script>
-function addPfRow(){var d=document.createElement('div');d.className='fsc-portfolio-row';d.innerHTML='<input placeholder="Asset" class="pf-name"><input type="number" min="0" placeholder="Value ($)" class="pf-value"><input type="number" placeholder="Return %" class="pf-ret" step="0.1">';document.getElementById('pf-rows').appendChild(d);}
+function addPfRow(){var d=document.createElement('div');d.className='fsc-portfolio-row';d.innerHTML='<input placeholder="Asset" aria-label="Holding name" class="pf-name"><input type="number" min="0" placeholder="Value ($)" aria-label="Holding value ($)" class="pf-value"><input type="number" placeholder="Return %" aria-label="Assumed return (%)" class="pf-ret" step="0.1">';document.getElementById('pf-rows').appendChild(d);}
 function calcPortfolio(){
   var rows=Array.from(document.querySelectorAll('.fsc-portfolio-row'));
   var holdings=rows.map(function(row){
@@ -792,11 +801,12 @@ function fs_calc_cagr() { ?>
 <div class="fsc-wrap">
 <div class="fsc-grid">
   <div class="fsc-inputs">
-    <div class="fsc-field"><label>Beginning Value ($)</label><input type="number" id="cagr-start" value="10000"></div>
-    <div class="fsc-field"><label>Ending Value ($)</label><input type="number" id="cagr-end" value="35000"></div>
-    <div class="fsc-field"><label>Number of Years</label><input type="number" id="cagr-years" value="10"></div>
+    <div class="fsc-field"><label for="cagr-start">Beginning Value ($)</label><input type="number" id="cagr-start" value="10000" min="0.01" step="0.01"></div>
+    <div class="fsc-field"><label for="cagr-end">Ending Value ($)</label><input type="number" id="cagr-end" value="35000" min="0" step="0.01"></div>
+    <div class="fsc-field"><label for="cagr-years">Number of Years</label><input type="number" id="cagr-years" value="10" min="0.01" step="any"></div>
     <button class="fsc-btn" onclick="calcCAGR()">Calculate CAGR</button>
   </div>
+  <p class="fsl-error" id="cagr-err" role="alert" style="display:none"></p>
   <div class="fsc-results" id="cagr-results" style="display:none">
     <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">CAGR</div><div class="fsc-result-value" id="cagr-rate">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">Total Growth</div><div class="fsc-result-value" id="cagr-growth">--</div></div>
@@ -806,10 +816,15 @@ function fs_calc_cagr() { ?>
 </div></div>
 <script>
 function calcCAGR(){
-  var S=parseFloat(document.getElementById('cagr-start').value)||0;
-  var E=parseFloat(document.getElementById('cagr-end').value)||0;
-  var Y=parseFloat(document.getElementById('cagr-years').value)||1;
-  var cagr=(Math.pow(E/S,1/Y)-1)*100;
+  var S=FSL.el('cagr-start').valueAsNumber;
+  var E=FSL.el('cagr-end').valueAsNumber;
+  var Y=FSL.el('cagr-years').valueAsNumber;
+  var ratio=E/S, cagr=(Math.pow(ratio,1/Y)-1)*100;
+  var valid=S>0 && E>=0 && Y>0 && Number.isFinite(cagr) && Number.isFinite(ratio*100);
+  if(!FSL.valid(valid,'cagr-err','Enter a starting value above zero, an ending value of zero or more and a time period above zero.')){
+    FSL.el('cagr-results').style.display='none';
+    return;
+  }
   var fmt=function(v){return '$'+v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
   document.getElementById('cagr-rate').textContent=cagr.toFixed(2)+'%';
   document.getElementById('cagr-growth').textContent=((E-S)/S*100).toFixed(1)+'%';
@@ -860,11 +875,12 @@ function fs_calc_breakeven() { ?>
 <div class="fsc-wrap">
 <div class="fsc-grid">
   <div class="fsc-inputs">
-    <div class="fsc-field"><label>Fixed Costs ($)</label><input type="number" id="be-fixed" value="10000"></div>
-    <div class="fsc-field"><label>Variable Cost per Unit ($)</label><input type="number" id="be-var" value="25"></div>
-    <div class="fsc-field"><label>Selling Price per Unit ($)</label><input type="number" id="be-price" value="50"></div>
+    <div class="fsc-field"><label for="be-fixed">Fixed Costs ($)</label><input type="number" id="be-fixed" value="10000" min="0" step="0.01"></div>
+    <div class="fsc-field"><label for="be-var">Variable Cost per Unit ($)</label><input type="number" id="be-var" value="25" min="0" step="0.01"></div>
+    <div class="fsc-field"><label for="be-price">Selling Price per Unit ($)</label><input type="number" id="be-price" value="50" min="0" step="0.01"></div>
     <button class="fsc-btn" onclick="calcBreakEven()">Calculate</button>
   </div>
+  <p class="fsl-error" id="be-err" role="alert" style="display:none"></p>
   <div class="fsc-results" id="be-results" style="display:none">
     <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">Break-Even Units</div><div class="fsc-result-value" id="be-units">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">Break-Even Revenue</div><div class="fsc-result-value" id="be-rev">--</div></div>
@@ -873,14 +889,25 @@ function fs_calc_breakeven() { ?>
 </div></div>
 <script>
 function calcBreakEven(){
-  var F=parseFloat(document.getElementById('be-fixed').value)||0;
-  var V=parseFloat(document.getElementById('be-var').value)||0;
-  var P=parseFloat(document.getElementById('be-price').value)||1;
-  var units=F/(P-V);
+  var fixed=FSL.el('be-fixed').valueAsNumber;
+  var variable=FSL.el('be-var').valueAsNumber;
+  var price=FSL.el('be-price').valueAsNumber;
+  var valid=[fixed,variable,price].every(function(amount){return Number.isFinite(amount) && amount>=0;});
+  if(!FSL.valid(valid,'be-err','Enter a value of zero or more for all costs and the price.')){
+    FSL.el('be-results').style.display='none';
+    return;
+  }
+  // Work in cents so price-minus-cost rounding doesn't add a spurious unit.
+  var margin=Math.round(price*100)-Math.round(variable*100);
+  var units=margin>0 ? Math.ceil(Math.round(fixed*100)/margin) : null;
+  if(!FSL.valid(units!==null && Number.isSafeInteger(units) && Number.isFinite(units*price),'be-err','There is no positive break-even sales volume at these inputs. Enter a price above the variable cost per unit.')){
+    FSL.el('be-results').style.display='none';
+    return;
+  }
   var fmt=function(v){return '$'+v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
-  document.getElementById('be-units').textContent=Math.ceil(units)+' units';
-  document.getElementById('be-rev').textContent=fmt(Math.ceil(units)*P);
-  document.getElementById('be-margin').textContent=fmt(P-V)+' / unit';
+  document.getElementById('be-units').textContent=units.toLocaleString('en-US')+' units';
+  document.getElementById('be-rev').textContent=fmt(units*price);
+  document.getElementById('be-margin').textContent=fmt(margin/100)+' / unit';
   document.getElementById('be-results').style.display='grid';
 }
 </script>
@@ -927,11 +954,12 @@ function fs_calc_sharpe() { ?>
 <div class="fsc-wrap">
 <div class="fsc-grid">
   <div class="fsc-inputs">
-    <div class="fsc-field"><label>Portfolio Return (%)</label><input type="number" id="sh-ret" value="12" step="0.1"></div>
-    <div class="fsc-field"><label>Risk-Free Rate (%)</label><input type="number" id="sh-rf" value="4.5" step="0.1"></div>
-    <div class="fsc-field"><label>Portfolio Std Deviation (%)</label><input type="number" id="sh-std" value="15" step="0.1"></div>
+    <div class="fsc-field"><label for="sh-ret">Portfolio Return (%)</label><input type="number" id="sh-ret" value="12" step="any"></div>
+    <div class="fsc-field"><label for="sh-rf">Risk-Free Rate (%)</label><input type="number" id="sh-rf" value="4.5" step="any"></div>
+    <div class="fsc-field"><label for="sh-std">Portfolio Std Deviation (%)</label><input type="number" id="sh-std" value="15" min="0.01" step="any"></div>
     <button class="fsc-btn" onclick="calcSharpe()">Calculate</button>
   </div>
+  <p class="fsl-error" id="sh-err" role="alert" style="display:none"></p>
   <div class="fsc-results" id="sh-results" style="display:none">
     <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">Sharpe Ratio</div><div class="fsc-result-value" id="sh-ratio">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">Excess Return</div><div class="fsc-result-value" id="sh-excess">--</div></div>
@@ -940,10 +968,14 @@ function fs_calc_sharpe() { ?>
 </div></div>
 <script>
 function calcSharpe(){
-  var R=parseFloat(document.getElementById('sh-ret').value)||0;
-  var Rf=parseFloat(document.getElementById('sh-rf').value)||0;
-  var S=parseFloat(document.getElementById('sh-std').value)||1;
+  var R=FSL.el('sh-ret').valueAsNumber;
+  var Rf=FSL.el('sh-rf').valueAsNumber;
+  var S=FSL.el('sh-std').valueAsNumber;
   var ratio=(R-Rf)/S;
+  if(!FSL.valid(S>0 && Number.isFinite(ratio),'sh-err','Enter both returns and a standard deviation above zero. The ratio is undefined at zero volatility.')){
+    FSL.el('sh-results').style.display='none';
+    return;
+  }
   var rating=ratio<0?'Poor':ratio<0.5?'Below Average':ratio<1?'Acceptable':ratio<2?'Good':'Excellent';
   document.getElementById('sh-ratio').textContent=ratio.toFixed(3);
   document.getElementById('sh-excess').textContent=(R-Rf).toFixed(2)+'%';
@@ -960,12 +992,13 @@ function fs_calc_bond() { ?>
 <div class="fsc-wrap">
 <div class="fsc-grid">
   <div class="fsc-inputs">
-    <div class="fsc-field"><label>Face Value ($)</label><input type="number" id="bn-face" value="1000"></div>
-    <div class="fsc-field"><label>Annual Coupon Rate (%)</label><input type="number" id="bn-coupon" value="5" step="0.1"></div>
-    <div class="fsc-field"><label>Current Market Price ($)</label><input type="number" id="bn-price" value="950"></div>
-    <div class="fsc-field"><label>Years to Maturity</label><input type="number" id="bn-years" value="10"></div>
+    <div class="fsc-field"><label for="bn-face">Face Value ($)</label><input type="number" id="bn-face" value="1000" min="0.01" step="0.01"></div>
+    <div class="fsc-field"><label for="bn-coupon">Annual Coupon Rate (%)</label><input type="number" id="bn-coupon" value="5" min="0" step="any"></div>
+    <div class="fsc-field"><label for="bn-price">Current Market Price ($)</label><input type="number" id="bn-price" value="950" min="0.01" step="0.01"></div>
+    <div class="fsc-field"><label for="bn-years">Years to Maturity</label><input type="number" id="bn-years" value="10" min="0.01" step="any"></div>
     <button class="fsc-btn" onclick="calcBond()">Calculate</button>
   </div>
+  <p class="fsl-error" id="bn-err" role="alert" style="display:none"></p>
   <div class="fsc-results" id="bn-results" style="display:none">
     <div class="fsc-result-card fsc-result-card--primary"><div class="fsc-result-label">Current Yield</div><div class="fsc-result-value" id="bn-cy">--</div></div>
     <div class="fsc-result-card"><div class="fsc-result-label">Annual Coupon</div><div class="fsc-result-value" id="bn-ac">--</div></div>
@@ -975,18 +1008,22 @@ function fs_calc_bond() { ?>
 </div></div>
 <script>
 function calcBond(){
-  var F=parseFloat(document.getElementById('bn-face').value)||0;
-  var C=parseFloat(document.getElementById('bn-coupon').value)/100;
-  var P=parseFloat(document.getElementById('bn-price').value)||0;
-  var n=parseFloat(document.getElementById('bn-years').value)||1;
-  var coupon=F*C;
-  var cy=coupon/P*100;
+  var F=FSL.el('bn-face').valueAsNumber;
+  var C=FSL.el('bn-coupon').valueAsNumber/100;
+  var P=FSL.el('bn-price').valueAsNumber;
+  var n=FSL.el('bn-years').valueAsNumber;
+  var coupon=F*C, cy=coupon/P*100;
   var ytm=((coupon+(F-P)/n)/((F+P)/2))*100;
+  var valid=F>0 && P>0 && n>0 && C>=0 && Number.isFinite(cy) && Number.isFinite(ytm);
+  if(!FSL.valid(valid,'bn-err','Enter a positive face value, market price and years to maturity. The coupon rate can be zero.')){
+    FSL.el('bn-results').style.display='none';
+    return;
+  }
   var fmt=function(v){return '$'+v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
   document.getElementById('bn-cy').textContent=cy.toFixed(2)+'%';
   document.getElementById('bn-ac').textContent=fmt(coupon);
   document.getElementById('bn-ytm').textContent=ytm.toFixed(2)+'%';
-  document.getElementById('bn-pd').textContent=(P>F?'Premium ':'Discount ')+fmt(Math.abs(F-P));
+  document.getElementById('bn-pd').textContent=P===F?'At par':(P>F?'Premium ':'Discount ')+fmt(Math.abs(F-P));
   document.getElementById('bn-results').style.display='grid';
 }
 </script>

@@ -170,8 +170,13 @@ add_filter( 'rank_math/frontend/robots', function ( $robots ) {
 /* Links inside post and page content that point at a redirected tool go straight to its replacement,
    so visitors and crawlers skip the 301 hop. Also upgrades the one outbound http:// link to https. */
 add_filter( 'the_content', function ( $html ) {
+    $html = str_replace( 'href="/debt-to-income-ratio-calculator/"', 'href="/tool/debt-to-income-ratio-calculator/"', $html );
     if ( false === strpos( $html, '/tool/' ) && false === strpos( $html, 'http://www.aboutads.info' ) ) return $html;
-    $map = fs_tool_redirect_map() + [ 'debt-to-income-ratio' => 'debt-to-income-ratio-calculator' ];
+    $map = fs_tool_redirect_map() + [
+        'debt-to-income-ratio' => 'debt-to-income-ratio-calculator',
+        'home-loan-calculator' => 'mortgage-calculator',
+        'va-loan-calculator'   => 'va-loan-funding-fee-calculator',
+    ];
     $html = str_replace( 'http://www.aboutads.info', 'https://www.aboutads.info', $html );
     return preg_replace_callback( '#(href=["\'])((?:https?://[^"\'/]+)?)/tool/([a-z0-9-]+)/?(["\'])#i', function ( $m ) use ( $map ) {
         $slug = strtolower( $m[3] );

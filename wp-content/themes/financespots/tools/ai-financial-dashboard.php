@@ -155,7 +155,7 @@ body{background:var(--ai-dark);color:var(--ai-text);font-family:-apple-system,Bl
   <div class="ai-nav__logo">&#9889; FinanceSpots AI</div>
   <div class="ai-nav__title" style="display:flex;align-items:center;gap:.5rem">
     <span>AI Financial Dashboard</span>
-    <span style="font-size:.7rem;color:#64748B;">by Keira Lake</span>
+    <span style="font-size:.7rem;color:#64748B;">FinanceSpots</span>
   </div>
   <div style="display:flex;align-items:center;gap:.75rem">
     <a href="<?php echo esc_url( home_url('/') ); ?>" style="color:#94A3B8;font-size:.78rem;text-decoration:none;font-weight:600;">&#x2190; Home</a>
@@ -649,11 +649,11 @@ body{background:var(--ai-dark);color:var(--ai-text);font-family:-apple-system,Bl
 
     <!-- ── AI CHAT ── -->
     <div class="ai-panel" id="panel-chat">
-      <div class="ai-section-title"><span>&#129302;</span> AI Financial Advisor</div>
+      <div class="ai-section-title"><span>&#129302;</span> Educational AI Chat</div>
       <div class="ai-card">
         <p style="font-size:.85rem;color:var(--ai-muted);margin-bottom:1rem">Ask me anything about personal finance, budgeting, investing, taxes, and retirement planning.</p>
         <div class="ai-chat" id="ai-chat-box">
-          <div class="ai-chat-msg ai">&#128075; Hello! I'm your AI Financial Advisor. I can help with budgeting, investing, debt payoff, retirement planning, tax optimization, and more. What financial question can I help you with today?</div>
+          <div class="ai-chat-msg ai">&#128075; I can help explain financial terms and compare assumptions. I can help with budgeting, investing, debt payoff, retirement planning, tax optimization, and more. What financial question can I help you with today?</div>
         </div>
         <div class="ai-chat-input">
           <input type="text" id="ai-chat-input" placeholder="e.g. How much should I save for retirement?" onkeydown="if(event.key==='Enter')aiChat()">

@@ -9,12 +9,12 @@ defined( 'ABSPATH' ) || exit;
 
 function fs_tool_content_data_14() {
     $related_all = [ 'usd-to-pkr-converter', 'pkr-to-usd-converter', '100-usd-to-pkr', '200-usd-to-pkr', '500-usd-to-pkr', '1000-usd-to-pkr', '2000-usd-to-pkr', '5000-usd-to-pkr' ];
-    $rate_note = 'This calculator uses the live, free mid-market exchange rate (the same baseline rate banks and transfer apps start from). It is not a money-transfer service -- it does not move money, and FinanceSpots has no affiliation with any specific bank, remittance app or exchange counter. Always compare the exact rate and fee shown by your chosen sender before confirming a real transfer.';
-    $fee_section = [ 'Why the amount you receive is usually lower than this calculator shows', '<p>This tool shows the live <strong>mid-market rate</strong> -- the real, fee-free exchange rate used between banks. No consumer service gives you exactly this rate. Banks, money-transfer apps (Wise, Remitly, Western Union, WorldRemit and similar) and cash-counter exchanges each add their own margin on top of the mid-market rate, plus sometimes a flat transfer fee. A transfer that looks like "$100 at today\'s rate" can arrive as noticeably fewer rupees once a sender\'s margin is applied. Before sending money, compare at least two or three senders\' quoted rate and fee side by side -- the mid-market rate shown here is your benchmark for how good (or bad) a deal is.</p>' ];
-    $corridor_section = [ 'Sending money from the United States to Pakistan', '<p>The United States is one of the largest sources of remittances to Pakistan, mostly sent by Pakistani workers, students and families living in the US. Common ways to send USD to Pakistan include bank wire transfers, dedicated remittance apps, and in-person exchange/remittance counters. Transfer speed ranges from minutes (app-based transfers to a Pakistani bank account or mobile wallet) to a few business days (traditional bank wires). Fees and exchange-rate margins vary widely between services, which is why checking the live rate here before you compare senders matters.</p>' ];
+    $rate_note = 'This calculator loads a reference rate published once daily. FinanceSpots does not transfer funds. The rate and fee quoted by your chosen provider determine what the recipient receives.';
+    $fee_section = [ 'Compare the amount the recipient will receive', '<p>Ask two providers for a quote using the same sending amount and payout method. Compare the total amount you pay, the amount the recipient gets and when the funds arrive. A provider with no transfer fee can still offer a different exchange rate.</p>' ];
+    $corridor_section = [ 'Sending money from the United States to Pakistan', '<p>Compare a bank deposit, a mobile wallet and a cash pickup using the same send amount. Check whether the fee is added to your payment or taken out of the amount you send. A reference rate of 276 PKR per USD puts $100 at 27,600 PKR before fees. A quote that delivers 26,900 PKR when you pay $100 is 700 PKR below that comparison figure.</p>' ];
 
     $amount_faq = function ( $amt ) {
-        return [ "How much is {$amt} USD in Pakistani Rupees today?", "Multiply {$amt} by the current live USD/PKR mid-market rate shown in the calculator above -- the figure updates automatically each time you load this page. The amount you actually receive through a specific bank or transfer app will usually be a little lower, since each service adds its own margin or fee on top of this rate." ];
+        return [ "How much is {$amt} USD in Pakistani Rupees today?", "Multiply {$amt} by the current daily USD/PKR reference rate shown in the calculator above -- the figure updates automatically each time you load this page. The amount you actually receive through a specific bank or transfer app will usually be a little lower, since each service adds its own margin or fee on top of this rate." ];
     };
 
     return [
@@ -22,60 +22,60 @@ function fs_tool_content_data_14() {
     'usd-to-pkr-converter' => [
         'focus'     => 'usd to pkr converter',
         'secondary' => [ 'usd to pkr', 'us dollar to pakistani rupee', 'dollar rate in pakistan today', 'convert dollars to rupees', 'usd pkr exchange rate' ],
-        'title'     => 'USD to PKR Converter (Live Rate)',
-        'meta'      => 'Free USD to PKR converter with the live mid-market exchange rate. Enter any amount, swap directions, and see today\'s US Dollar to Pakistani Rupee rate instantly.',
-        'excerpt'   => 'Convert US Dollars to Pakistani Rupees at the live mid-market rate -- enter any amount, swap direction instantly, no account needed.',
-        'answer'    => 'This converter uses the live mid-market USD/PKR exchange rate, updated automatically from a public rate feed each time you load the page. Enter any dollar amount to see its Pakistani Rupee value instantly, or use the swap button to convert PKR back to USD. The mid-market rate is the real bank-to-bank rate -- banks and remittance services add their own margin on top of it.',
+        'title'     => 'USD to PKR Converter (Daily Rate)',
+        'meta'      => 'Free USD to PKR converter with the daily reference exchange rate. Enter any amount, swap directions, and see today\'s US Dollar to Pakistani Rupee rate instantly.',
+        'excerpt'   => 'Convert US Dollars to Pakistani Rupees at the daily reference rate -- enter any amount, swap direction instantly, no account needed.',
+        'answer'    => 'This converter uses the daily reference USD/PKR exchange rate, loaded from a feed that publishes once daily. Enter any dollar amount to see its Pakistani Rupee value instantly, or use the swap button to convert PKR back to USD. The mid-market rate is a comparison benchmark -- banks and remittance services add their own margin on top of it.',
         'steps'     => [
             'Enter the US Dollar amount you want to convert.',
-            'The live mid-market rate loads automatically and the Pakistani Rupee value appears instantly.',
+            'The latest daily rate loads automatically and the Pakistani Rupee value appears instantly.',
             'Use the Swap button to flip the calculator and convert PKR to USD instead.',
             'Compare this benchmark rate against the exact rate your bank or transfer app quotes before sending money.',
         ],
-        'formula'   => '<p><strong>PKR amount = USD amount &times; live USD/PKR mid-market rate</strong>.</p><p>The rate is fetched live and refreshed on each page load, so it reflects the current market rate rather than a fixed or outdated figure.</p>',
-        'example'   => '<p>If the live rate is 1 USD = 276 PKR, converting $100 shows <strong>27,600 PKR</strong> at the mid-market rate. A bank or remittance app might quote a slightly lower effective rate once their margin is applied -- always check the sender\'s exact quote.</p>',
+        'formula'   => '<p><strong>PKR amount = USD amount &times; daily USD/PKR reference rate</strong>.</p><p>The provider publishes a daily reference rate. An actual money-transfer quote can differ.</p>',
+        'example'   => '<p>If the sample rate is 1 USD = 276 PKR, converting $100 shows <strong>27,600 PKR</strong> at this sample rate. A bank or remittance app might quote a slightly lower effective rate once their margin is applied -- always check the sender\'s exact quote.</p>',
         'sections'  => [ $fee_section, $corridor_section ],
         'terms'     => [
-            [ 'Mid-market rate', 'The real exchange rate at which banks trade currencies with each other, without any retail margin added.' ],
+            [ 'Mid-market rate', 'A benchmark for comparing the quoted rate with the market. This converter displays the data provider’s daily snapshot.' ],
             [ 'Exchange margin', 'The markup a bank, app or exchange counter adds on top of the mid-market rate -- this is how many "no fee" services still make money.' ],
             [ 'PKR', 'ISO currency code for the Pakistani Rupee.' ],
         ],
         'faqs'      => [
-            [ 'Is this the exact rate I will get when sending money?', 'No. This is the live mid-market rate -- the real bank-to-bank rate. Banks, remittance apps and exchange counters each add their own margin or fee on top, so your actual received amount will usually be a little lower. Use this rate as a benchmark to judge how good a sender\'s quoted rate is.' ],
-            [ 'How often does the rate update?', 'The rate refreshes from a live public rate feed every time you load this page.' ],
+            [ 'Is this the exact rate I will get when sending money?', 'No. This is the daily reference rate -- a comparison benchmark. Banks, remittance apps and exchange counters each add their own margin or fee on top, so your actual received amount will usually be a little lower. Use this rate as a benchmark to judge how good a sender\'s quoted rate is.' ],
+            [ 'How often does the rate update?', 'The free exchange-rate feed publishes a rate once daily. The converter shows the provider’s update time when available.' ],
             [ 'Can I convert PKR to USD on this same page?', 'Yes -- use the Swap button above the input field to flip the conversion direction instantly.' ],
             [ 'Does FinanceSpots transfer the money for me?', 'No. This is a free calculator only. FinanceSpots is not a money-transfer service, bank or remittance provider, and does not move funds or collect payment information.' ],
         ],
         'sources'   => [ [ 'open.er-api.com (exchange rate data provider)', 'https://www.exchangerate-api.com/docs/free' ] ],
-        'related'   => array_values( array_diff( $related_all, [ 'usd-to-pkr-converter' ] ) ),
+        'related'   => [ 'pkr-to-usd-converter', 'usd-to-inr-converter' ],
     ],
 
     'pkr-to-usd-converter' => [
         'focus'     => 'pkr to usd converter',
         'secondary' => [ 'pkr to usd', 'pakistani rupee to dollar', 'convert rupees to dollars', 'pkr usd exchange rate', 'rupee to dollar rate today' ],
-        'title'     => 'PKR to USD Converter (Live Rate)',
-        'meta'      => 'Free PKR to USD converter with the live mid-market exchange rate. Enter any amount of Pakistani Rupees to see the US Dollar value instantly.',
-        'excerpt'   => 'Convert Pakistani Rupees to US Dollars at the live mid-market rate -- enter any amount, no account needed.',
-        'answer'    => 'This converter uses the live mid-market PKR/USD exchange rate, updated automatically each time you load the page. Enter any Pakistani Rupee amount to see its US Dollar value instantly, or swap to convert USD to PKR instead.',
+        'title'     => 'PKR to USD Converter (Daily Rate)',
+        'meta'      => 'Free PKR to USD converter with the daily reference exchange rate. Enter any amount of Pakistani Rupees to see the US Dollar value instantly.',
+        'excerpt'   => 'Convert Pakistani Rupees to US Dollars at the daily reference rate -- enter any amount, no account needed.',
+        'answer'    => 'This converter uses the daily reference PKR/USD exchange rate, loaded from a feed that publishes once daily. Enter any Pakistani Rupee amount to see its US Dollar value instantly, or swap to convert USD to PKR instead.',
         'steps'     => [
             'Enter the Pakistani Rupee amount you want to convert.',
-            'The live mid-market rate loads automatically and the US Dollar value appears instantly.',
+            'The latest daily rate loads automatically and the US Dollar value appears instantly.',
             'Use the Swap button to flip the calculator and convert USD to PKR instead.',
             'Compare this benchmark rate against your bank or transfer service\'s exact quote before sending money.',
         ],
-        'formula'   => '<p><strong>USD amount = PKR amount &divide; live USD/PKR mid-market rate</strong>.</p>',
-        'example'   => '<p>If the live rate is 1 USD = 276 PKR, converting 50,000 PKR shows roughly <strong>$181.16</strong> at the mid-market rate.</p>',
+        'formula'   => '<p><strong>USD amount = PKR amount &divide; daily USD/PKR reference rate</strong>.</p>',
+        'example'   => '<p>If the sample rate is 1 USD = 276 PKR, converting 50,000 PKR shows roughly <strong>$181.16</strong> at this sample rate.</p>',
         'sections'  => [ $fee_section, $corridor_section ],
         'terms'     => [
-            [ 'Mid-market rate', 'The real exchange rate at which banks trade currencies with each other, without any retail margin added.' ],
+            [ 'Mid-market rate', 'A benchmark for comparing the quoted rate with the market. This converter displays the data provider’s daily snapshot.' ],
             [ 'PKR', 'ISO currency code for the Pakistani Rupee.' ],
         ],
         'faqs'      => [
-            [ 'Is this the exact rate a bank or exchange counter will give me?', 'No -- this is the live mid-market rate. Banks and exchange counters add their own margin, so the USD you actually receive will usually be a little less. Use this as a benchmark.' ],
+            [ 'Is this the exact rate a bank or exchange counter will give me?', 'No -- this is the daily reference rate. Banks and exchange counters add their own margin, so the USD you actually receive will usually be a little less. Use this as a benchmark.' ],
             [ 'Can I convert USD to PKR on this same page?', 'Yes -- use the Swap button to flip the conversion direction instantly.' ],
         ],
         'sources'   => [ [ 'open.er-api.com (exchange rate data provider)', 'https://www.exchangerate-api.com/docs/free' ] ],
-        'related'   => array_values( array_diff( $related_all, [ 'pkr-to-usd-converter' ] ) ),
+        'related'   => [ 'usd-to-pkr-converter', 'usd-to-inr-converter' ],
     ],
 
     '100-usd-to-pkr' => [
