@@ -366,7 +366,7 @@ function fs_tool_content_data_12() {
             [ 'IRS: Notice 2026-66, 2027 retirement plan limits', 'https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500' ],
             [ 'IRS: Retirement topics — catch-up contributions', 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-catch-up-contributions' ],
         ],
-        'related'   => [ '401k-calculator', 'ira-calculator', 'retirement-savings-calculator', 'student-loan-401k-match-calculator' ],
+        'related'   => [ '401k-calculator', 'ira-calculator', 'retirement-savings-calculator', 'student-loan-401k-match-calculator', 'hsa-contribution-room-calculator' ],
     ],
 
     '2027-tax-bracket-calculator' => [
