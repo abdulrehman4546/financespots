@@ -175,8 +175,7 @@ input[type=range]{width:100%;height:4px;accent-color:var(--green);cursor:pointer
 
 @media print{.tabs-bar,.tab,.btn-go,.btn-reset,.hero{display:none!important}}
 </style>
-</head>
-<body>
+
 
 <!-- ── Hero ── -->
 <div class="hero">
@@ -527,27 +526,27 @@ input[type=range]{width:100%;height:4px;accent-color:var(--green);cursor:pointer
      TAB 6 -- FEE GUIDE
 ══════════════════════ -->
 <div class="panel" id="p-guide">
-  <div class="sh"><h2>VA Funding Fee Rate Guide (2024-2026)</h2><p>Official rates from VA.gov -- bookmark this page.</p></div>
+  <div class="sh"><h2>VA Funding Fee Rate Guide</h2><p><a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">Official funding fee rates and exemptions from VA.gov</a>.</p></div>
 
   <div class="exempt-banner">
     <div class="eb-icon">&#127894;&#65039;</div>
     <div>
       <div class="eb-title">Who Pays $0 Funding Fee? (Full Exemptions)</div>
-      <div class="eb-desc">&#x2022; Veterans receiving VA service-connected disability compensation (any rating)<br>
-      &#x2022; Veterans rated eligible for compensation but receiving military retirement pay<br>
+      <div class="eb-desc">&#x2022; Borrowers receiving VA compensation for a service-connected disability<br>
+      &#x2022; Borrowers eligible for compensation but receiving retirement or active-duty pay instead<br>
       &#x2022; Active-duty service members who have received a Purple Heart<br>
-      &#x2022; Surviving spouses of veterans who died in service or from service-connected disability<br>
-      &#x2022; Recipients of the Medal of Honor</div>
+      &#x2022; Surviving spouses receiving Dependency and Indemnity Compensation</div>
     </div>
   </div>
 
   <div class="c" style="overflow-x:auto;margin-bottom:1.25rem">
     <div class="c-title"><span>&#127968;</span> Purchase & Construction Loans</div>
     <table class="guide-tbl">
-      <thead><tr><th>Military Category</th><th>1st Use -- 0% Down</th><th>1st Use -- 5%+ Down</th><th>1st Use -- 10%+ Down</th><th>Subsequent Use</th></tr></thead>
+      <thead><tr><th>Down payment</th><th>First use</th><th>Subsequent use</th></tr></thead>
       <tbody>
-        <tr><td>Regular Military (Active/Reserve)</td><td><span class="pill">2.15%</span></td><td><span class="pill">1.50%</span></td><td><span class="pill">1.25%</span></td><td><span class="pill">3.30%</span></td></tr>
-        <tr><td>National Guard / Reserves</td><td><span class="pill">2.40%</span></td><td><span class="pill">1.75%</span></td><td><span class="pill">1.50%</span></td><td><span class="pill">3.30%</span></td></tr>
+        <tr><td>Less than 5%</td><td><span class="pill">2.15%</span></td><td><span class="pill">3.30%</span></td></tr>
+        <tr><td>5% to less than 10%</td><td><span class="pill">1.50%</span></td><td><span class="pill">1.50%</span></td></tr>
+        <tr><td>10% or more</td><td><span class="pill">1.25%</span></td><td><span class="pill">1.25%</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -557,7 +556,7 @@ input[type=range]{width:100%;height:4px;accent-color:var(--green);cursor:pointer
     <table class="guide-tbl">
       <thead><tr><th>Loan Type</th><th>Regular Military</th><th>Reserves / Nat'l Guard</th></tr></thead>
       <tbody>
-        <tr><td>Cash-Out Refinance (1st Use)</td><td><span class="pill">2.15%</span></td><td><span class="pill">2.40%</span></td></tr>
+        <tr><td>Cash-Out Refinance (1st Use)</td><td><span class="pill">2.15%</span></td><td><span class="pill">2.15%</span></td></tr>
         <tr><td>Cash-Out Refinance (Subsequent)</td><td><span class="pill">3.30%</span></td><td><span class="pill">3.30%</span></td></tr>
         <tr><td>IRRRL / Streamline Refinance</td><td><span class="pill">0.50%</span></td><td><span class="pill">0.50%</span></td></tr>
         <tr><td>Loan Assumption</td><td><span class="pill">0.50%</span></td><td><span class="pill">0.50%</span></td></tr>
@@ -570,9 +569,9 @@ input[type=range]{width:100%;height:4px;accent-color:var(--green);cursor:pointer
     <div class="c-title"><span>&#128161;</span> Expert Strategy Tips</div>
     <div class="tip g"><span class="tip-i">&#9989;</span><span><strong>Roll it into the loan:</strong> Fund your fee inside the loan -- no cash needed at closing. Your rate stays the same.</span></div>
     <div class="tip b"><span class="tip-i">ℹ&#65039;</span><span><strong>No PMI -- ever:</strong> VA loans never require Private Mortgage Insurance, saving $100-$300/month vs conventional, regardless of down payment.</span></div>
-    <div class="tip y"><span class="tip-i">&#9888;&#65039;</span><span><strong>Subsequent use penalty:</strong> Used a VA loan before? 0% down triggers 3.30% -- but putting 5% down does NOT reduce this for subsequent use. Plan accordingly.</span></div>
+    <div class="tip y"><span class="tip-i">&#9888;&#65039;</span><span><strong>Subsequent use penalty:</strong> Used a VA loan before? 0% down triggers 3.30% -- the fee drops to 1.50% at 5% down and 1.25% at 10% down. Plan accordingly.</span></div>
     <div class="tip g"><span class="tip-i">&#128176;</span><span><strong>5% sweet spot:</strong> First-time users -- 5% down cuts fee from 2.15%&#x2192;1.50% (30% reduction). On a $400k loan that's $2,600 saved.</span></div>
-    <div class="tip r"><span class="tip-i">&#10071;</span><span><strong>Check your rating:</strong> Even a pending disability claim can qualify for exemption. Always confirm your status before closing -- you can get a refund if later approved.</span></div>
+    <div class="tip r"><span class="tip-i">&#10071;</span><span><strong>Check your rating:</strong> Confirm exemption with your lender before closing. VA may refund a paid fee if it later awards disability compensation with an effective date before closing.</span></div>
   </div>
 </div>
 
@@ -581,25 +580,20 @@ input[type=range]{width:100%;height:4px;accent-color:var(--green);cursor:pointer
 <script>
 // ═══════ RATE TABLES ═══════
 const R = {
-  p1: { r:{0:2.15,5:1.50,10:1.25}, g:{0:2.40,5:1.75,10:1.50} },
-  ps: { r:3.30, g:3.30 },
-  c1: { r:2.15, g:2.40 },
-  cs: { r:3.30, g:3.30 },
-  ir: { r:0.50, g:0.50 },
-  as: { r:0.50, g:0.50 },
+  p1: {0:2.15, 5:1.50, 10:1.25},
+  ps: {0:3.30, 5:1.50, 10:1.25},
+  c1: 2.15,
+  cs: 3.30,
+  ir: 0.50,
+  as: 0.50
 };
 
 function getRate(type, mil, dp) {
-  const t = R[type];
-  if (!t) return 2.15;
-  if (typeof t === 'number') return t; // flat rate types
-  if (t.r && typeof t.r === 'object') {
-    const rates = t[mil] || t.r;
-    if (dp >= 10) return rates[10];
-    if (dp >= 5)  return rates[5];
-    return rates[0];
-  }
-  return t[mil] || 2.15;
+  const rates = R[type];
+  if (typeof rates === 'number') return rates;
+  if (!rates) return 2.15;
+  if (dp >= 10) return rates[10];
+  return dp >= 5 ? rates[5] : rates[0];
 }
 
 // ═══════ HELPERS ═══════
@@ -608,7 +602,8 @@ const fmt  = n => '$' + Math.round(n).toLocaleString();
 const fmtD = n => '$' + parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const pct  = n => n.toFixed(2) + '%';
 function mp(principal, annRate, yrs) {
-  if (!annRate || !principal) return 0;
+  if (!principal || !yrs) return 0;
+  if (!annRate) return principal / (yrs * 12);
   const r = annRate/100/12, n = yrs*12;
   return principal * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
 }

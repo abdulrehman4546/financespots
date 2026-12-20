@@ -368,7 +368,7 @@ $suggested = array_values($suggested);
     <div class="container" style="max-width:860px;">
         <p style="font-size:.85rem;color:#475569;margin:0 0 .5rem;">
             <strong>Built by</strong> <a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">Abdul</a>
-            &middot; <strong>Last reviewed:</strong> <time datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php echo esc_html( get_the_modified_date( 'F j, Y' ) ); ?></time>
+            &middot; <strong>Last updated:</strong> <time datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php echo esc_html( get_the_modified_date( 'F j, Y' ) ); ?></time>
             &middot; <a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Report an error</a>
         </p>
         <p style="font-size:.8rem;color:#64748B;margin:0;line-height:1.6;">

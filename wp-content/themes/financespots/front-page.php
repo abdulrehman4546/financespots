@@ -201,23 +201,23 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                         'number' => '0',
                         'label'  => 'Sign-ups Required',
                         'icon'   => $fs_stat_svg('<path d="M4 19V5a2 2 0 012-2h12a2 2 0 012 2v14"/><path d="M8 21h8M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1"/>'),
-                        'suffix' => '+',
+                        'suffix' => '',
                     ],
                     [
                         'number' => (string) wp_count_posts('fs_tool')->publish,
-                        'label'  => 'Free Calculators',
+                        'label'  => 'Published Tools',
                         'icon'   => $fs_stat_svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
-                        'suffix' => '+',
+                        'suffix' => '',
                     ],
                     [
                         'number' => (string) max( 1, (int) wp_count_terms( [ 'taxonomy' => 'fs_tool_cat', 'hide_empty' => true ] ) ),
                         'label'  => 'Tool Categories',
                         'icon'   => $fs_stat_svg('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 8.5a3 3 0 010 5.8M20 20c0-2.8-2-5-4.5-5.7"/>'),
-                        'suffix' => '+',
+                        'suffix' => '',
                     ],
                     [
                         'number' => '100',
-                        'label'  => '% Free to Use',
+                        'label'  => 'Free Basic Calculator Results',
                         'icon'   => $fs_stat_svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
                         'suffix' => '%',
                     ],
@@ -233,7 +233,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                             class="fs-counter"
                             data-target="<?php echo esc_attr( preg_replace('/\D/','',$s['number']) ); ?>"
                             data-suffix="<?php echo esc_attr( $s['suffix'] ); ?>"
-                        >0</span>
+                        ><?php echo esc_html( $s['number'] . $s['suffix'] ); ?></span>
                     </div>
                     <p class="fs-stat-card__label"><?php echo esc_html( $s['label'] ); ?></p>
                 </div>
@@ -256,11 +256,11 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
         <div class="fs-ai-promo__content">
             <div class="fs-ai-promo__badge">
                 <span class="fs-ai-promo__badge-dot"></span>
-                New -- AI-Powered Tool
+                Planning tools and optional chat
             </div>
             <h2 class="fs-ai-promo__title" id="ai-promo-heading">
-                Meet Your Personal<br>
-                <span class="accent">AI Financial Advisor</span>
+                Explore the<br>
+                <span class="accent">Financial Planning Dashboard</span>
             </h2>
             <p class="fs-ai-promo__desc">
                 Explore budget, debt, investment and retirement scenarios in one dashboard. The optional AI chat sends what you type to Anthropic. Keep identifying details and account numbers out of chat.
@@ -268,7 +268,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
             <div class="fs-ai-promo__features">
                 <div class="fs-ai-promo__feature">
                     <div class="fs-ai-promo__feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
-                    <span><strong style="color:#e2e8f0">Real AI Chat</strong> -- Ask any finance question, get general educational responses powered by Claude AI</span>
+                    <span><strong style="color:#e2e8f0">Optional AI Chat</strong> -- Ask about financial concepts and how to compare assumptions</span>
                 </div>
                 <div class="fs-ai-promo__feature">
                     <div class="fs-ai-promo__feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg></div>
@@ -303,7 +303,7 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                         <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
                     </div>
                     <span class="fs-ai-dash-card__tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" style="vertical-align:-1px"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> FinanceSpots AI Dashboard</span>
-                    <span style="margin-left:auto;background:rgba(0,200,150,.15);color:#00C896;font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" style="vertical-align:-1px"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg> AI Active</span>
+                    <span style="margin-left:auto;background:rgba(0,200,150,.15);color:#00C896;font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" style="vertical-align:-1px"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg> Sample data</span>
                 </div>
                 <div class="fs-ai-dash-card__body">
                     <!-- Metrics row -->
@@ -336,8 +336,8 @@ $ai_dash_url  = $ai_dash_post ? get_permalink( $ai_dash_post->ID ) : home_url( '
                     </div>
                     <!-- AI Chat preview -->
                     <div class="fs-ai-chat-preview">
-                        <div class="fs-ai-chat-preview__label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" style="vertical-align:-1px"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg> AI Advisor -- Abdul's Dashboard</div>
-                        <div class="fs-ai-chat-preview__msg">Your debt-to-income ratio of 28% is healthy. I recommend increasing your 401k contribution by $300/month to reach the IRS limit -- this saves you $792/year in taxes at your 22% bracket.</div>
+                        <div class="fs-ai-chat-preview__label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" style="vertical-align:-1px"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg> Example chat response</div>
+                        <div class="fs-ai-chat-preview__msg">To compare two savings scenarios, enter the same income in both and change one assumption at a time.</div>
                     </div>
                 </div>
             </div>

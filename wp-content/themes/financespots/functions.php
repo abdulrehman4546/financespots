@@ -1022,7 +1022,7 @@ function fs_get_steps() {
     return [
         [ 'num' => '01', 'title' => 'Choose Your Tool',   'desc' => 'Browse the finance tools by category or search for a specific calculator.' ],
         [ 'num' => '02', 'title' => 'Enter Your Data',    'desc' => 'Input your financial details into our clean, guided forms. Tooltips explain every field.' ],
-        [ 'num' => '03', 'title' => 'Get AI Insights',    'desc' => 'Receive instant results plus AI-generated insights, comparisons, and personalized recommendations.' ],
+        [ 'num' => '03', 'title' => 'Compare Results',    'desc' => 'Review your estimate and change one input at a time to see what affects the result.' ],
         [ 'num' => '04', 'title' => 'Plan & Take Action', 'desc' => 'Export your results, save scenarios, or share with your financial advisor -- all for free.' ],
     ];
 }
@@ -1046,7 +1046,7 @@ function fs_get_features() {
     return [
         [ 'icon' => $svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'), 'title' => 'Instant Results',       'desc' => 'Standard calculators update in your browser as you type. Optional AI chat is a separate service.' ],
         [ 'icon' => $svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'), 'title' => 'Transparent Math',        'desc' => 'Every calculator shows its formula, a worked example and its sources, so you can check the result yourself.' ],
-        [ 'icon' => $svg('<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'), 'title' => 'Completely Free',       'desc' => 'Every tool, every feature, every calculation -- completely free forever. No account required.' ],
+        [ 'icon' => $svg('<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'), 'title' => 'Free Basic Calculations', 'desc' => 'Standard results are available without signing in. Some advanced features require a paid plan.' ],
         [ 'icon' => $svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/>'), 'title' => 'Works Everywhere',      'desc' => 'Perfectly optimized for desktop, tablet, and mobile. Use our tools anywhere, anytime.' ],
         [ 'icon' => $svg('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>'), 'title' => 'Sourced from the Rules',  'desc' => 'Tax and loan figures follow published IRS, CFPB and Federal Student Aid guidance, linked on each tool page.' ],
         [ 'icon' => $svg('<path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/>'), 'title' => 'Always Updated',        'desc' => 'We review tax brackets and loan rules when they change and update the calculators.' ],
@@ -1759,25 +1759,16 @@ function fs_create_va_loan_tool() {
     $seo_title = 'VA Loan Funding Fee Calculator 2026 -- Free Military Tool | FinanceSpots';
     $seo_desc  = 'Free VA loan funding fee calculator 2026. Instantly calculate your VA funding fee, monthly PITI payment, amortization schedule, and compare VA vs conventional loan savings. Built for US military veterans.';
     $content   = '<!-- fs_tool_type:va_loan_advanced -->
-<p>Use our free <strong>VA loan funding fee calculator</strong> to instantly estimate your VA funding fee, total loan amount, monthly payment (PITI), and amortization schedule. Compare VA loan vs conventional to see your exact savings.</p>
-<h2>What Is the VA Loan Funding Fee?</h2>
-<p>The VA funding fee is a one-time charge paid to the Department of Veterans Affairs. For first-time use with 0% down, it is 2.15% for regular military and 2.40% for Reserves/National Guard. Veterans with a 10%+ service-connected disability rating are <strong>exempt</strong> from the funding fee.</p>
-<h2>2026 VA Funding Fee Rates</h2>
+<p>Estimate the VA funding fee for a home purchase, cash-out refinance, streamline refinance or loan assumption. Results are estimates. Your lender confirms the amount and whether you qualify for an exemption.</p>
+<h2>VA funding fee rates</h2>
 <ul>
-<li>First-time use, 0% down: <strong>2.15%</strong> (Regular) / <strong>2.40%</strong> (Reserves)</li>
-<li>First-time use, 5%+ down: <strong>1.50%</strong> / <strong>1.75%</strong></li>
-<li>First-time use, 10%+ down: <strong>1.25%</strong> / <strong>1.50%</strong></li>
-<li>Subsequent use: <strong>3.30%</strong> all categories</li>
-<li>IRRRL / Streamline Refinance: <strong>0.50%</strong></li>
+<li>Less than 5% down on a purchase: <strong>2.15%</strong> first use or <strong>3.30%</strong> subsequent use.</li>
+<li>5% to less than 10% down on a purchase: <strong>1.50%</strong> for first or subsequent use.</li>
+<li>10% or more down on a purchase: <strong>1.25%</strong> for first or subsequent use.</li>
+<li>Cash-out refinance: <strong>2.15%</strong> first use or <strong>3.30%</strong> subsequent use.</li>
+<li>Streamline refinance and loan assumption: <strong>0.50%</strong>.</li>
 </ul>
-<h2>How to Use This Calculator</h2>
-<ol>
-<li>Enter your purchase price and down payment percentage</li>
-<li>Select your loan type (purchase, refinance, IRRRL)</li>
-<li>Choose your military category and disability status</li>
-<li>Enter your interest rate and loan term</li>
-<li>Download your full PDF report instantly</li>
-</ol>';
+<p>See <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA funding fee rates and exemption rules</a>.</p>';
 
     if ( ! $id ) {
         $id = wp_insert_post( [
@@ -3411,7 +3402,7 @@ function fs_ai_chat_handler() {
     $body = wp_json_encode( [
         'model'      => 'claude-haiku-4-5-20261001',
         'max_tokens' => 400,
-        'system'     => 'You are an expert personal finance advisor for FinanceSpots.com, a free financial tools website owned by Keira Lake. Give concise, actionable, and accurate financial advice. Focus on: budgeting, saving, investing, debt payoff, taxes, retirement, and emergency funds. Use US context (2026 tax laws). Keep answers under 120 words. Do not give legal advice. Start responses with a relevant emoji.',
+        'system'     => 'You explain general financial concepts for FinanceSpots.com in a US context. Explain the options and assumptions, avoid personalized investment, tax or legal recommendations, and do not invent current thresholds, rates or eligibility. Ask for the relevant year when needed and name an official source the reader can verify. Keep answers under 120 words.',
         'messages'   => [
             [ 'role' => 'user', 'content' => $message ],
         ],
@@ -3545,14 +3536,15 @@ add_action( 'wp_head', function() {
     $adsense_id = fs_adsense_id();
     if ( ! $adsense_id ) return;
     echo '<meta name="google-adsense-account" content="' . esc_attr( $adsense_id ) . '">' . "\n";
-    /* AdSense policy: no ads on screens without publisher content. Skip the loader on error, search, thin utility and app pages. */
-    $slug = is_singular() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
-    $utility_pages = [
-        'pricing', 'pro-success', 'contact', 'privacy-policy', 'terms-of-service', 'terms',
-        'login', 'register', 'my-account', 'account', 'ai-financial-dashboard', 'live-currency-converter',
-    ];
-    if ( is_404() || is_search() || is_preview() || in_array( $slug, $utility_pages, true ) ) return;
-    if ( is_singular( 'fs_tool' ) && function_exists( 'fs_tool_noindex_slugs' ) && in_array( $slug, fs_tool_noindex_slugs(), true ) ) return;
+    // Verification stays site-wide. Load ads on articles and documented tools only.
+    if ( is_preview() || post_password_required() ) return;
+    if ( is_singular( 'fs_tool' ) ) {
+        $tool_id = get_queried_object_id();
+        $slug = get_post_field( 'post_name', $tool_id );
+        if ( in_array( $slug, fs_tool_noindex_slugs(), true ) || ! fs_tool_content_for( $tool_id ) ) return;
+    } elseif ( ! is_singular( 'post' ) || ! trim( wp_strip_all_tags( strip_shortcodes( get_post_field( 'post_content', get_queried_object_id() ) ) ) ) ) {
+        return;
+    }
     /* Until a visitor accepts the cookie banner, ask for non-personalized ads only */
     echo '<script>try{if(localStorage.getItem("fs_cookie_consent")!=="accepted"){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1;}}catch(e){}</script>' . "\n";
     echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . esc_attr( $adsense_id ) . '" crossorigin="anonymous"></script>' . "\n";
@@ -5475,7 +5467,7 @@ EOT;
         } else {
             $img_tag = '';
         }
-        $html = str_replace( '__COMPARISON_IMG__', $img_tag, $html );
+        $html = fs_correct_recast_guide( str_replace( '__COMPARISON_IMG__', $img_tag, $html ) );
 
         $cat = get_term_by( 'slug', 'loans', 'category' );
         $post_id = wp_insert_post( [
@@ -5529,6 +5521,71 @@ EOT;
 
     update_option( 'fs_recast_vs_refi_v2', true );
 }, 60 );
+
+/* Remove the obsolete rate table from the stored VA entry as well as the visible calculator. */
+add_action( 'init', function () {
+    $post = get_page_by_path( 'va-loan-funding-fee-calculator', OBJECT, 'fs_tool' );
+    if ( ! $post || get_post_meta( $post->ID, '_fs_va_rates_corrected', true ) ) return;
+    if ( false !== strpos( $post->post_content, '2.40% for Reserves/National Guard' ) ) {
+        $content   = '<!-- fs_tool_type:va_loan_advanced -->
+<p>Estimate the VA funding fee for a home purchase, cash-out refinance, streamline refinance or loan assumption. Results are estimates. Your lender confirms the amount and whether you qualify for an exemption.</p>
+<h2>VA funding fee rates</h2>
+<ul>
+<li>Less than 5% down on a purchase: <strong>2.15%</strong> first use or <strong>3.30%</strong> subsequent use.</li>
+<li>5% to less than 10% down on a purchase: <strong>1.50%</strong> for first or subsequent use.</li>
+<li>10% or more down on a purchase: <strong>1.25%</strong> for first or subsequent use.</li>
+<li>Cash-out refinance: <strong>2.15%</strong> first use or <strong>3.30%</strong> subsequent use.</li>
+<li>Streamline refinance and loan assumption: <strong>0.50%</strong>.</li>
+</ul>
+<p>See <a href="https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/">VA funding fee rates and exemption rules</a>.</p>';
+        $result = wp_update_post( [ 'ID' => $post->ID, 'post_content' => wp_slash( $content ) ], true );
+        if ( is_wp_error( $result ) ) return;
+    }
+    update_post_meta( $post->ID, '_fs_va_rates_corrected', true );
+}, 64 );
+
+/* Repair the calculator example on the existing article without overwriting other editorial changes. */
+function fs_correct_recast_guide( $content ) {
+    $content = preg_replace( '~<p><img[^>]+recast-vs-refinance-comparison[^>]*></p>~i', '', $content );
+    return strtr( $content, [
+        '<p class="lead">If you\'ve just come into a chunk of money -- a bonus, an inheritance, the proceeds from selling a house -- and you\'re wondering what to do with your mortgage, you\'ve probably run into two words that get confused constantly: recasting and refinancing. They both lower your monthly payment. That\'s about where the similarity ends. One takes a week and costs a few hundred dollars. The other takes a month or more, involves a credit check and an appraisal, and can cost thousands. Picking the wrong one isn\'t usually a disaster, but it is often a waste of money you didn\'t need to spend.</p>' => '<p class="lead">Mortgage recasting and refinancing can both lower the principal-and-interest payment. A recast spreads a reduced principal balance over the time left on your loan. A refinance replaces that loan. Compare your servicer’s recast requirements with a written refinance quote before putting cash toward either option.</p>',
+        '<p>Because nothing about the loan itself changes, there\'s no new underwriting, no appraisal, and in most cases no credit check. Lenders typically charge a flat recast fee somewhere between $150 and $500, and the whole process is usually done within a billing cycle or two. The <a href="/tool/amortization-calculator/">amortization calculator</a> is useful here -- run your current loan, then run it again with the reduced balance over the same remaining term, and you\'ll see exactly what your new payment would look like before you call your lender.</p>' => '<p>Ask your servicer whether your loan is eligible, how much principal you must pay down, what fee applies and when the payment changes. Run the <a href="/tool/amortization-calculator/">amortization calculator</a> with the remaining term and the reduced balance to estimate the new principal-and-interest payment.</p>',
+        '<p>The tradeoff is that a refinance is underwritten like a new mortgage, because it is one. Expect a credit pull, income verification, often a new appraisal, and closing costs that typically run 2-6% of the loan amount. Rolling those costs into the new loan is common, but it means you\'re financing the cost of financing, which is worth running through the numbers before committing. The <a href="/tool/refinance-calculator/">refinance calculator</a> shows the break-even point -- the month your monthly savings catch up with what the refinance cost you to get.</p>' => '<p>Compare closing costs and the new term as well as the quoted rate. Adding closing costs to the new balance raises the amount you finance. Use your written <a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">Loan Estimate</a> and the <a href="/tool/refinance-calculator/">refinance calculator</a> to compare the offer.</p>',
+        '<p>Take a $320,000 mortgage at 6.75%, 30-year term, with 24 years remaining and a balance of about $286,000. The homeowner receives a $60,000 inheritance and wants to lower the monthly payment.</p>' => '<p>Assume a $320,000, 30-year fixed loan at 6.75% with a contractual principal-and-interest payment of <strong>$2,075.51</strong>. After six years and some earlier extra principal payments, the balance is $286,000. The borrower has $60,000 to put toward principal and wants to compare options that use the same cash.</p>',
+        '<p><strong>Recast scenario:</strong> They pay the $60,000 toward principal, bringing the balance to $226,000. The lender charges a $300 recast fee and re-amortizes the new balance over the same 24 years remaining, still at 6.75%. The payment drops from roughly $2,076 to about $1,642 a month -- a savings of around $434 a month, with the loan paid off on the exact same original schedule. Total out-of-pocket cost: $300.</p>' => '<p><strong>Recast:</strong> The $60,000 payment brings the balance to $226,000. At 6.75% over the remaining 24 years, principal and interest fall to <strong>$1,586.68 per month</strong>, a drop of $488.84 using unrounded payments. Estimated remaining interest is $230,964. A hypothetical $300 servicing fee is paid separately from the $60,000 principal payment.</p>',
+        '<p><strong>Refinance scenario:</strong> Instead, they refinance the full $286,000 balance into a new 30-year loan. If rates have dropped to 6.0%, the new payment on $286,000 comes out to about $1,715 a month -- lower than the original $2,076, but higher than the recast\'s $1,642, despite not putting any extra cash in. If they also apply the $60,000 toward the new loan\'s starting balance ($226,000 financed at 6.0% over a fresh 30 years), the payment falls to about $1,355 a month -- lower than the recast, but now the loan term has reset to a brand new 30 years, meaning more total interest paid over time unless they keep making extra payments, and the refinance itself costs an estimated $6,000-$12,000 in closing costs depending on the lender and whether those costs are rolled into the loan.</p>' => '<p><strong>Refinance:</strong> At the same $226,000 starting balance and an illustrative 6.00% rate, a new 30-year loan costs <strong>$1,354.98 per month</strong> and about $261,794 in interest. A 24-year loan at that same rate would cost <strong>$1,482.51 per month</strong> and about $200,963 in interest. These are principal-and-interest estimates before refinance closing costs. A lender may quote a different rate for each term.</p>',
+        '<p>Neither answer is "correct" in the abstract -- it depends on whether the lower rate and reset term are worth the closing costs, and whether the homeowner wants to keep their original payoff date or doesn\'t mind extending it. This is exactly the kind of comparison the <a href="/tool/loan-payoff-calculator/">loan payoff calculator</a> is built for: plug in both the recast numbers and the refinance numbers and compare the actual total interest paid over the life of each option, not just the monthly payment.</p>' => '<p>The 30-year refinance has the lowest monthly payment in this example. It also has more lifetime interest than the recast before either option’s fees. To compare actual offers, enter the new balance, rate and term in the <a href="/tool/amortization-calculator/">amortization calculator</a>. Then add each option’s fees and check the balance you would still owe at the point you expect to move or refinance again.</p>',
+        '<p>A recast doesn\'t disturb your escrow account at all -- it\'s the same loan, same servicer, same escrow arrangement for property tax and insurance, just a smaller principal-and-interest portion sitting on top of it. A refinance, on the other hand, closes out your old escrow account and opens a new one with the new lender. That old account\'s balance is typically refunded to you by check within a few weeks of closing, and the new loan starts its own escrow cushion from scratch, which is one reason the very first payment or two on a refinanced loan can look larger than expected -- the new escrow account is building its reserve again.</p>' => '<p>A recast changes principal and interest. Your existing escrow payment can still change separately as your servicer updates taxes or insurance. After a refinance pays off the old loan, <a href="https://www.consumerfinance.gov/rules-policy/regulations/1024/34/">CFPB Regulation X</a> generally requires the old servicer to return the remaining escrow balance within 20 days, excluding weekends and legal public holidays. It may instead credit the funds to your new escrow account with your agreement when the regulation’s conditions are met.</p>',
+        '<p>Mortgage interest is generally deductible for those who itemize, and a recast doesn\'t change anything about how that works -- you\'re still paying interest on the same loan at the same rate, just on a smaller balance going forward. A refinance is a little more involved: if you pay points to get a lower rate, those points are usually deducted over the life of the new loan rather than all at once (unless the refinance is for your main home and meets a narrower set of IRS conditions), and any remaining undeducted points from your old loan may become deductible in the year you refinance. None of this changes the core recast-versus-refinance math, but it\'s a detail worth mentioning to a tax preparer rather than assuming the two options are tax-neutral in exactly the same way.</p>' => '<p>Refinance points are generally deducted over the new loan’s term when they qualify, subject to exceptions. If you refinance with the same lender, remaining eligible points from the old loan generally spread over the new loan instead of being deducted immediately. See <a href="https://www.irs.gov/publications/p936">IRS Publication 936</a> for the applicable conditions.</p>',
+        '<p>Recasting works the same basic way on an adjustable-rate mortgage as it does on a fixed-rate one -- the lump sum reduces the balance, and the payment is recalculated over the remaining term at whatever rate currently applies, which will still adjust on its normal schedule later. It doesn\'t lock in a rate the way a refinance into a fixed-rate loan would. A home equity line of credit is a different animal entirely and isn\'t recast in the same sense -- paying down a HELOC\'s balance simply frees up available credit on the line (during the draw period) or reduces the amount being amortized (during repayment), and most HELOC lenders don\'t use the word "recast" for this at all.</p>' => '<p>If you have an adjustable-rate mortgage, check whether the servicer offers a recast and how it calculates the new payment. Your rate can still change at the next scheduled adjustment. A home equity line of credit follows its own draw and repayment terms, so ask how an extra payment affects the required minimum.</p>',
+        '<tr><td><strong>Typical cost</strong></td><td>$150-$500 flat fee</td><td>2-6% of the loan balance</td></tr>' => '<tr><td><strong>Cost to compare</strong></td><td>Quoted recast fee</td><td>Quoted closing costs</td></tr>',
+        '<tr><td><strong>Typical turnaround</strong></td><td>1-3 weeks</td><td>30-45 days</td></tr>' => '<tr><td><strong>Timing</strong></td><td>Ask for the effective payment date</td><td>Ask how long underwriting and closing take</td></tr>',
+        '<td>Often $5,000-$10,000 minimum (lender-specific)</td>' => '<td>Ask the servicer for its minimum</td>',
+        'most servicers take one to three weeks to process it.' => 'ask when the change will take effect.',
+        'Most servicers set a minimum lump-sum payment to qualify for a recast, commonly in the $5,000-$10,000 range, though this varies.' => 'Some servicers set a minimum lump-sum payment. Check your servicer’s requirement before sending money.',
+        '<h2>What a mortgage recast actually does</h2>' => '<h2>What a mortgage recast actually does</h2>
+<p><a href="https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments">Fannie Mae’s servicing guide</a> describes how servicers may re-amortize eligible loans after a substantial principal payment.</p>',
+    ] );
+}
+
+add_action( 'init', function () {
+    $post = get_page_by_path( 'mortgage-recast-vs-refinance', OBJECT, 'post' );
+    if ( ! $post || get_post_meta( $post->ID, '_fs_recast_example_corrected', true ) ) return;
+    $content = fs_correct_recast_guide( $post->post_content );
+    if ( $content !== $post->post_content ) {
+        $result = wp_update_post( [
+            'ID'           => $post->ID,
+            'post_content' => wp_slash( $content ),
+            'post_excerpt' => 'Compare a recast with two refinance terms using the same principal balance and a verified payment example.',
+        ], true );
+        if ( is_wp_error( $result ) ) return;
+    }
+    $desc = 'Compare mortgage recasting and refinancing by payment, term, total interest, closing costs and escrow using a worked example.';
+    foreach ( [ 'rank_math_description', 'rank_math_og_description', 'rank_math_twitter_description' ] as $key ) {
+        update_post_meta( $post->ID, $key, $desc );
+    }
+    update_post_meta( $post->ID, '_fs_recast_example_corrected', true );
+}, 65 );
 
 /* One-off: "nft profit" is the single highest-impression query on the
    NFT ROI tool (300+ impressions/28d) but the page title/H1 never said

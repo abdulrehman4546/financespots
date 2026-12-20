@@ -19,7 +19,7 @@ function fs_calc2_debt_consolidation() { ?>
 
   <h3 class="fsc-section-title" style="margin-top:1.5rem">Consolidation loan offer</h3>
   <div class="fsl-cols3">
-    <?php fsl_field( 'dc-rate', 'Loan APR (%)', 11.0, [ 'min' => 0, 'max' => 40, 'step' => 0.1 ] ); ?>
+    <?php fsl_field( 'dc-rate',  'Loan interest rate before fees (%)', 11.0, [ 'min' => 0, 'max' => 40, 'step' => 0.1 ] ); ?>
     <?php fsl_select( 'dc-term', 'Loan term', [ 24 => '24 months', 36 => '36 months', 48 => '48 months', 60 => '60 months', 72 => '72 months', 84 => '84 months' ], 60 ); ?>
     <?php fsl_field( 'dc-fee', 'Origination fee (%)', 3, [ 'min' => 0, 'max' => 12, 'step' => 0.25 ] ); ?>
   </div>
@@ -37,7 +37,7 @@ function fs_calc2_debt_consolidation() { ?>
     fsl_card( 'dc-old-time', 'Time to be debt-free (now)' );
     fsl_card( 'dc-new-time', 'Time to be debt-free (new loan)' );
     fsl_card( 'dc-wapr', 'Average APR of your debts' );
-    fsl_card( 'dc-napr', 'True APR of new loan (with fee)', 'secondary' );
+    fsl_card( 'dc-napr', 'Estimated APR of new loan (with fee)', 'secondary' );
     fsl_card( 'dc-total', 'Total debt consolidated' );
     ?>
   </div>
@@ -76,26 +76,27 @@ document.addEventListener('DOMContentLoaded',function(){
       if(b<=0)return; debts.push({b:b,a:a,m:m}); tot+=b; minTot+=m; wsum+=b*a;
       var p=payoff(b,a,m); oldInt+=p.int; oldM=Math.max(oldM,p.months); if(p.stuck)stuck=true;
     });
-    if(!FSL.valid(tot>0,'dc-err','Enter at least one debt with a balance.'))return;
+    if(!FSL.valid(tot>0,'dc-err','Enter at least one debt with a balance.')){ FSL.el('dc-results').style.display='none'; FSL.set('dc-note',''); return; }
     var rate=$('dc-rate'), n=parseInt(FSL.el('dc-term').value,10), feePct=$('dc-fee')/100;
+    if(!FSL.valid(rate>=0 && rate<=40 && feePct>=0 && feePct<=0.12, 'dc-err', 'Enter an interest rate from 0 to 40% and a fee from 0 to 12%.')){ FSL.el('dc-results').style.display='none'; FSL.set('dc-note',''); return; }
     var L=tot/(1-feePct), fee=L-tot;
     var keep=FSL.el('dc-keep').checked&&minTot>0, pay=FSL.pmt(L,rate/1200,n);
     var s=FSL.schedule({P:L,apr:rate,n:n,payment:keep?Math.max(pay,minTot):pay});
     var newCost=s.totalInterest+fee, save=oldInt-newCost;
     var napr=FSL.apr(tot,s.rows.map(function(x){return x.pay;}));
-    FSL.set('dc-verdict',(save>=0?'Save ':'Lose ')+M(Math.abs(save)));
+    FSL.set('dc-verdict',stuck?'Cannot compare at current payments':(save>=0?'Save ':'Lose ')+M(Math.abs(save)));
     FSL.set('dc-old-pay',M(minTot)+'/mo');
     FSL.set('dc-new-pay',M(keep?Math.max(pay,minTot):pay)+'/mo');
-    FSL.set('dc-old-cost',stuck?'50+ years of interest (min. payments too low)':M(oldInt));
+    FSL.set('dc-old-cost',stuck?'Unavailable':M(oldInt));
     FSL.set('dc-new-cost',M(newCost)+' ('+M(fee)+' fee)');
-    FSL.set('dc-old-time',stuck?'Never at these payments':FSL.monthsText(oldM));
+    FSL.set('dc-old-time',stuck?'Unpaid within 50-year model':FSL.monthsText(oldM));
     FSL.set('dc-new-time',FSL.monthsText(s.months));
     FSL.set('dc-wapr',FSL.pct(wsum/tot,2));
     FSL.set('dc-napr',FSL.pct(napr,2));
     FSL.set('dc-total',M(tot)+' across '+debts.length+' debt'+(debts.length>1?'s':''));
     FSL.show('dc-results','grid');
     var msg;
-    if(stuck)msg='At least one debt will not pay off at its current minimum payment, so a fixed-term loan may help, but confirm the payment still fits your budget.';
+    if(stuck)msg='At least one balance did not reach zero within the 50-year model at the payments entered. A numerical savings comparison needs a complete payoff on both sides.';
     else if(save>0)msg='Consolidating saves about '+M(save)+' in interest and fees'+(s.months>oldM?', but it stretches repayment by '+FSL.monthsText(s.months-oldM)+'.':'.');
     else msg='This offer costs about '+M(-save)+' more than paying your debts as they are. Try a shorter term, a lower APR, or no fee.';
     if(feePct>0)msg+=' The '+(feePct*100).toFixed(2).replace(/\.?0+$/,'')+'% fee raises the loan APR to '+FSL.pct(napr,2)+'.';

@@ -16,6 +16,15 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+function fs_usd_pkr_preset_amounts() {
+    return [ 100, 200, 500, 1000, 2000, 5000 ];
+}
+
+function fs_tool_redirect_fragment( $slug ) {
+    if ( ! preg_match( '/^([0-9]+)-usd-to-pkr$/D', $slug, $match ) ) return '';
+    return in_array( (int) $match[1], fs_usd_pkr_preset_amounts(), true ) ? '#amount=' . (int) $match[1] : '';
+}
+
 /** old slug => slug of the tool that replaces it */
 function fs_tool_redirect_map() {
     return [
@@ -42,6 +51,13 @@ function fs_tool_redirect_map() {
         'roth-conversion-calculator' => 'retirement-savings-calculator',
         'early-retirement-calculator' => 'fire-calculator',
         /* currency */
+        '100-usd-to-pkr' => 'usd-to-pkr-converter',
+        '200-usd-to-pkr' => 'usd-to-pkr-converter',
+        '500-usd-to-pkr' => 'usd-to-pkr-converter',
+        '1000-usd-to-pkr' => 'usd-to-pkr-converter',
+        '2000-usd-to-pkr' => 'usd-to-pkr-converter',
+        '5000-usd-to-pkr' => 'usd-to-pkr-converter',
+
         'historical-exchange-rate' => 'live-currency-converter', 'forex-pip-calculator' => 'live-currency-converter',
         'currency-strength-meter' => 'live-currency-converter', 'cross-rate-calculator' => 'live-currency-converter',
         'travel-money-calculator' => 'live-currency-converter', 'currency-comparison-tool' => 'live-currency-converter',
@@ -76,7 +92,7 @@ add_action( 'template_redirect', function () {
     if ( ! isset( $map[ $slug ] ) ) return;
     $target = get_page_by_path( $map[ $slug ], OBJECT, 'fs_tool' );
     if ( $target && 'publish' === $target->post_status ) {
-        wp_safe_redirect( get_permalink( $target ), 301 );
+        wp_safe_redirect( get_permalink( $target ) . fs_tool_redirect_fragment( $slug ), 301 );
         exit;
     }
 }, 1 );
@@ -89,7 +105,7 @@ add_action( 'template_redirect', function () {
     if ( ! is_404() ) return;
     $path = trim( (string) parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
     $parts = explode( '/', $path );
-    if ( count( $parts ) < 2 || ! in_array( $parts[0], [ 'tool', 'tools' ], true ) ) return;
+    if ( count( $parts ) !== 2 || ! in_array( $parts[0], [ 'tool', 'tools' ], true ) ) return;
     $slug = sanitize_title( $parts[1] );
 
     $target_slug = null;
@@ -109,7 +125,7 @@ add_action( 'template_redirect', function () {
     if ( ! $target_slug ) return;
     $target = get_page_by_path( $target_slug, OBJECT, 'fs_tool' );
     if ( $target && 'publish' === $target->post_status ) {
-        wp_safe_redirect( get_permalink( $target ), 301 );
+        wp_safe_redirect( get_permalink( $target ) . fs_tool_redirect_fragment( $slug ), 301 );
         exit;
     }
 }, 0 );
@@ -159,7 +175,7 @@ add_filter( 'the_content', function ( $html ) {
     $html = str_replace( 'http://www.aboutads.info', 'https://www.aboutads.info', $html );
     return preg_replace_callback( '#(href=["\'])((?:https?://[^"\'/]+)?)/tool/([a-z0-9-]+)/?(["\'])#i', function ( $m ) use ( $map ) {
         $slug = strtolower( $m[3] );
-        return isset( $map[ $slug ] ) ? $m[1] . $m[2] . '/tool/' . $map[ $slug ] . '/' . $m[4] : $m[0];
+        return isset( $map[ $slug ] ) ? $m[1] . $m[2] . '/tool/' . $map[ $slug ] . '/' . fs_tool_redirect_fragment( $slug ) . $m[4] : $m[0];
     }, $html );
 }, 25 );
 
@@ -206,3 +222,11 @@ add_filter( 'get_term', function ( $term ) {
     }
     return $term;
 } );
+
+add_action( 'init', function () {
+    if ( get_option( 'fs_usd_pkr_presets_consolidated' ) ) return;
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    update_option( 'fs_usd_pkr_presets_consolidated', true );
+}, 70 );

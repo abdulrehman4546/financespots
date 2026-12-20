@@ -1647,11 +1647,11 @@ function fs_calc2_2027_contribution_limits() { ?>
 <div class="fsc-grid">
   <div class="fsc-inputs">
     <?php fsl_field( 'contrib27-age', 'Your age by December 31, 2027', 52, [ 'min' => 18, 'max' => 100, 'step' => 1 ] ); ?>
-    <?php fsl_field( 'contrib27-wages', 'Your prior-year (2026) FICA wages ($)', 90000, [ 'min' => 0, 'step' => 1000, 'hint' => 'Box 3 of your W-2 -- this determines whether your catch-up must go to Roth.' ] ); ?>
+    <?php fsl_field( 'contrib27-wages', '2026 Social Security wages from the plan sponsor ($)', 90000, [ 'min' => 0, 'step' => 1000, 'hint' => 'Use Box 3 of the W-2 from the employer sponsoring this plan. The rule is based on wages from that employer.' ] ); ?>
     <?php fsl_select( 'contrib27-plan', 'Plan type', [ '401k' => '401(k) / 403(b) / governmental 457 / TSP', 'ira' => 'Traditional or Roth IRA' ], '401k' ); ?>
     <?php fsl_field( 'contrib27-pay-periods', 'Pay periods remaining in the year', 26, [ 'min' => 1, 'max' => 52, 'step' => 1, 'hint' => 'E.g. 26 for biweekly starting Jan 1, 12 for monthly, or fewer if you are starting mid-year.' ] ); ?>
     <div id="contrib27-ira-fields" style="display:none">
-      <?php fsl_select( 'contrib27-filing', 'Filing status', [ 'single' => 'Single / Head of household', 'mfj' => 'Married filing jointly', 'mfs' => 'Married filing separately' ], 'single' ); ?>
+      <?php fsl_select( 'contrib27-filing', 'Filing status', [ 'single' => 'Single / Head of household', 'mfj' => 'Married filing jointly', 'mfs' => 'Married filing separately, lived with spouse during the year', 'mfs_apart' => 'Married filing separately, lived apart all year' ], 'single' ); ?>
       <?php fsl_field( 'contrib27-magi', 'Your 2027 modified AGI ($)', 100000, [ 'min' => 0, 'step' => 1000, 'hint' => 'Used only to check Roth IRA eligibility -- not needed for the contribution limit itself.' ] ); ?>
     </div>
     <button type="button" class="fsc-btn" id="contrib27-go">Calculate My 2027 Limit</button>
@@ -1716,7 +1716,7 @@ document.addEventListener('DOMContentLoaded',function(){
     FSL.set('contrib27-base', M(base));
     FSL.set('contrib27-catchup', catchup > 0 ? (M(catchup) + ' (' + tier + ')') : '$0 (not yet eligible for a catch-up)');
     FSL.set('contrib27-total', M(total));
-    FSL.set('contrib27-roth-flag', catchup === 0 ? 'Not applicable' : (rothRequired ? 'Must be Roth (after-tax)' : 'Pre-tax or Roth, your choice'));
+    FSL.set('contrib27-roth-flag', catchup === 0 ? 'Not applicable' : (rothRequired ? 'Must be Roth (after-tax)' : 'Check available plan options'));
 
     /* Per-paycheck and per-month pacing, based on how many pay periods
        remain in the year -- most "limit" pages stop at the annual
@@ -1740,7 +1740,7 @@ document.addEventListener('DOMContentLoaded',function(){
       else if (filing === 'mfs') { lo = 0; hi = 10000; }
       else { lo = 158000; hi = 173000; }
       var elig;
-      if (magi < lo) elig = 'Full amount allowed (' + M(total) + ') -- your MAGI is under the ' + M(lo) + ' phase-out start.';
+      if (magi <= lo) elig = 'Full amount allowed (' + M(total) + ') -- your MAGI is at or below the ' + M(lo) + ' phase-out start.';
       else if (magi >= hi) elig = 'Not eligible to contribute directly to a Roth IRA at this income (MAGI at or above ' + M(hi) + '). A Traditional IRA (possibly non-deductible) or a "backdoor" Roth conversion may still be an option -- that is a separate strategy, not a direct contribution.';
       else elig = 'Partial contribution only -- your MAGI falls inside the ' + M(lo) + '-' + M(hi) + ' phase-out range, so your allowed Roth IRA contribution is reduced below ' + M(total) + '.';
       FSL.set('contrib27-roth-elig', elig);
@@ -1752,8 +1752,8 @@ document.addEventListener('DOMContentLoaded',function(){
     n.push('For 2027, the IRS set the ' + (plan==='401k' ? '401(k)/403(b)/457/TSP' : 'IRA') + ' base limit at ' + M(base) + '.');
     if (catchup > 0) n.push('At your age, you qualify for ' + tier + ' of ' + M(catchup) + ', bringing your total to ' + M(total) + '.');
     if (plan === '401k') {
-      if (rothRequired) n.push('Because your 2026 FICA wages were over $155,000, IRS rules require your entire catch-up contribution to be made as Roth (after-tax) starting in 2027 -- you cannot elect pre-tax for the catch-up portion, even if the rest of your plan is pre-tax.');
-      else if (catchup > 0) n.push('Your 2026 FICA wages were under the $155,000 threshold, so you can still choose pre-tax or Roth for your catch-up contribution.');
+      if (rothRequired) n.push('Because your 2026 wages from the plan sponsor were over $155,000, IRS rules require your entire catch-up contribution to be made as Roth (after-tax) starting in 2027 -- you cannot elect pre-tax for the catch-up portion, even if the rest of your plan is pre-tax.');
+      else if (catchup > 0) n.push('The mandatory Roth rule does not apply at this wage level. Check which contribution options your plan offers.');
       if (age === 64) n.push('Note: the higher "super" catch-up only applies through age 63 -- at 64 you drop back to the standard catch-up amount.');
     }
     FSL.set('contrib27-note', n.join(' '));
@@ -1781,6 +1781,7 @@ function fs_calc2_2027_tax_brackets() { ?>
     <?php fsl_check( 'brk27-65', 'I am 65 or older by January 1, 2028', false ); ?>
     <?php fsl_check( 'brk27-blind', 'I am legally blind', false ); ?>
     <div id="brk27-spouse-wrap" style="display:none">
+      <?php fsl_check( 'brk27-mfs-spouse-eligible', 'If filing separately: my spouse had no income, is not filing and cannot be claimed by someone else', false ); ?>
       <?php fsl_check( 'brk27-65-sp', 'My spouse is 65 or older by January 1, 2028', false ); ?>
       <?php fsl_check( 'brk27-blind-sp', 'My spouse is legally blind', false ); ?>
     </div>
@@ -1795,8 +1796,8 @@ function fs_calc2_2027_tax_brackets() { ?>
       fsl_card( 'brk27-ti', 'Taxable income after deduction' );
       fsl_card( 'brk27-marg', 'Your marginal tax bracket' );
       fsl_card( 'brk27-eff', 'Your effective tax rate' );
-      fsl_card( 'brk27-tax', 'Estimated 2027 federal tax', 'primary' );
-      fsl_card( 'brk27-ctc', 'Estimated Child Tax Credit', 'gold' );
+      fsl_card( 'brk27-tax', '2027 federal income tax before credits', 'primary' );
+      fsl_card( 'brk27-ctc', 'Maximum Child Tax Credit before phaseout', 'gold' );
       ?>
     </div>
     <p class="fsl-note" id="brk27-note"></p>
@@ -1867,7 +1868,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var extras = 0;
     if (FSL.el('brk27-65').checked) extras += addPerPerson;
     if (FSL.el('brk27-blind').checked) extras += addPerPerson;
-    if (isMarried) {
+    if (status === 'mfj' || (status === 'mfs' && FSL.el('brk27-mfs-spouse-eligible').checked)) {
       if (FSL.el('brk27-65-sp').checked) extras += addPerPerson;
       if (FSL.el('brk27-blind-sp').checked) extras += addPerPerson;
     }
@@ -1901,7 +1902,7 @@ document.addEventListener('DOMContentLoaded',function(){
     n.push('For 2027, your ' + { single:'single', mfj:'married filing jointly', mfs:'married filing separately', hoh:'head of household' }[status] + ' standard deduction is ' + M(std) + (extras > 0 ? ' (including ' + M(extras) + ' in additional age-65/blind amounts)' : '') + '.');
     n.push('That leaves ' + M(ti) + ' in taxable income, taxed at a top marginal rate of ' + (marg*100) + '%, for an effective rate of ' + FSL.pct(eff,1) + ' on your total income.');
     if (kids > 0) n.push('The Child Tax Credit estimate above uses the 2027 maximum of ' + M(CTC_PER_CHILD) + ' per qualifying child under 17 -- it does not account for income phase-outs or the refundable-portion limit, so treat it as a ceiling, not a guarantee.');
-    n.push('This is a federal estimate only -- it leaves out credits besides the Child Tax Credit, state income tax, self-employment tax, and the newer no-tax-on-tips, no-tax-on-overtime and senior deductions, which can lower what you actually owe.');
+    n.push('This is a federal estimate only -- it leaves out all credits, including the Child Tax Credit shown separately, state income tax, self-employment tax, and the newer no-tax-on-tips, no-tax-on-overtime and senior deductions, which can lower what you actually owe.');
     FSL.set('brk27-note', n.join(' '));
   }
 
@@ -1909,6 +1910,7 @@ document.addEventListener('DOMContentLoaded',function(){
   FSL.el('brk27-status').addEventListener('change', function(){ toggleSpouse(); calc(); });
   FSL.el('brk27-65').addEventListener('change', calc);
   FSL.el('brk27-blind').addEventListener('change', calc);
+  FSL.el('brk27-mfs-spouse-eligible').addEventListener('change', calc);
   FSL.el('brk27-65-sp').addEventListener('change', calc);
   FSL.el('brk27-blind-sp').addEventListener('change', calc);
   FSL.bind('fs-brk27', calc);
@@ -2171,12 +2173,6 @@ function fs_calc2_usd_pkr_converter() {
     $pages = [
         [ 'usd-to-pkr-converter', 'USD to PKR Converter (any amount)' ],
         [ 'pkr-to-usd-converter', 'PKR to USD Converter (any amount)' ],
-        [ '100-usd-to-pkr',  '100 USD to PKR' ],
-        [ '200-usd-to-pkr',  '200 USD to PKR' ],
-        [ '500-usd-to-pkr',  '500 USD to PKR' ],
-        [ '1000-usd-to-pkr', '1,000 USD to PKR' ],
-        [ '2000-usd-to-pkr', '2,000 USD to PKR' ],
-        [ '5000-usd-to-pkr', '5,000 USD to PKR' ],
     ];
     ?>
 <div class="fsc-wrap" id="fs-usdpkr">
@@ -2188,9 +2184,17 @@ function fs_calc2_usd_pkr_converter() {
       <span id="fx-to-label" style="font-weight:700;">Pakistani Rupee (PKR)</span>
     </div>
     <?php fsl_field( 'fx-amount', 'Amount to convert', $d['amt'], [ 'min' => 0, 'step' => 'any' ] ); ?>
+    <?php if ( 'usd-to-pkr-converter' === $slug ) : ?>
+      <p class="fsl-hint">Quick USD amounts:
+        <?php foreach ( fs_usd_pkr_preset_amounts() as $amount ) : ?>
+          <a href="#amount=<?php echo esc_attr( $amount ); ?>"><?php echo esc_html( number_format_i18n( $amount ) ); ?></a>&ensp;
+        <?php endforeach; ?>
+      </p>
+    <?php endif; ?>
     <button type="button" class="fsc-btn" id="fx-go">Convert</button>
     <p class="fsl-error" id="fx-err" role="alert" style="display:none"></p>
     <p class="fsl-note" id="fx-rate-note" style="font-size:.82rem;color:#64748B;"></p>
+    <p class="fsl-note"><a href="https://www.exchangerate-api.com">Rates by ExchangeRate-API</a></p>
   </div>
   <div>
     <div class="fsc-results" id="fx-results" style="display:none" aria-live="polite">
@@ -2229,24 +2233,39 @@ document.addEventListener('DOMContentLoaded',function(){
     FSL.el('fx-to-label').textContent   = dir==='usd2pkr' ? 'Pakistani Rupee (PKR)' : 'US Dollar (USD)';
   }
   labelFor(dir);
+  function setPreset(){
+    var match = location.hash.match(/^#amount=(100|200|500|1000|2000|5000)$/);
+    if (!match) return;
+    dir = 'usd2pkr';
+    labelFor(dir);
+    FSL.el('fx-amount').value = match[1];
+    calc();
+  }
+  window.addEventListener('hashchange', setPreset);
+  setPreset();
 
-  function loadRate(cb){
-    if (rate){ cb(); return; }
-    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
-      if (j && j.result === 'success' && j.rates && j.rates.PKR){
-        rate = j.rates.PKR;
-        fetchedAt = j.time_last_update_utc || '';
-        FSL.el('fx-rate-note').textContent = 'Live mid-market rate, updated ' + (fetchedAt || 'today') + '. Banks and transfer apps add their own margin on top of this rate.';
-      }
-      cb();
+  var loading = false;
+  function loadRate(){
+    if (loading) return;
+    loading = true;
+    FSL.set('fx-rate-note', 'Loading the daily reference rate…');
+    fetch('https://open.er-api.com/v6/latest/USD').then(function(response){
+      if (!response.ok) throw new Error('Rate unavailable');
+      return response.json();
+    }).then(function(j){
+      var value = j && j.result === 'success' && j.rates && j.rates.PKR;
+      if (!Number.isFinite(value) || value <= 0) throw new Error('Invalid rate');
+      rate = value;
+      fetchedAt = j.time_last_update_utc || '';
+      FSL.set('fx-rate-note', 'Daily reference rate' + (fetchedAt ? ', updated ' + fetchedAt : '') + '. Your transfer provider sets its own rate and fees.');
+      calc();
     }).catch(function(){
-      FSL.el('fx-rate-note').textContent = 'Could not load a live rate right now -- please try again in a moment.';
-      cb();
-    });
+      FSL.set('fx-rate-note', 'Rate unavailable. Select Convert to try again.');
+    }).finally(function(){ loading = false; });
   }
 
   function calc(){
-    if (!rate){ loadRate(calc); return; }
+    if (!rate) return;
     var amt = $('fx-amount');
     if(!FSL.valid(amt>0,'fx-err','Enter an amount greater than 0.'))return;
     var result, rateLine, inverseLine;
@@ -2264,10 +2283,10 @@ document.addEventListener('DOMContentLoaded',function(){
     FSL.set('fx-rate', rateLine);
     FSL.set('fx-inverse', inverseLine);
     FSL.show('fx-results','grid');
-    FSL.set('fx-note','This uses the live mid-market exchange rate. Banks, money-transfer apps and cash counters add their own margin or fee on top, so the amount you actually receive through a specific service will usually be a little lower than this figure -- always check the exact rate your sender shows before confirming a transfer.');
+    FSL.set('fx-note','This uses the provider’s daily reference rate. Banks, money-transfer apps and cash counters add their own margin or fee on top, so the amount you actually receive through a specific service will usually be a little lower than this figure -- always check the exact rate your sender shows before confirming a transfer.');
   }
 
-  FSL.el('fx-go').addEventListener('click', calc);
+  FSL.el('fx-go').addEventListener('click', function(){ if (rate) calc(); else loadRate(); });
   FSL.bind('fs-usdpkr', calc);
   FSL.el('fx-swap-btn').addEventListener('click', function(){
     dir = dir === 'usd2pkr' ? 'pkr2usd' : 'usd2pkr';
@@ -2280,7 +2299,7 @@ document.addEventListener('DOMContentLoaded',function(){
       a.style.display = a.getAttribute('data-label').indexOf(q) > -1 ? 'block' : 'none';
     });
   });
-  calc();
+  loadRate();
 });
 </script>
 <?php }
@@ -2319,6 +2338,7 @@ function fs_calc2_usd_fx_converter() {
     <button type="button" class="fsc-btn" id="fxg-go">Convert</button>
     <p class="fsl-error" id="fxg-err" role="alert" style="display:none"></p>
     <p class="fsl-note" id="fxg-rate-note" style="font-size:.82rem;color:#64748B;"></p>
+    <p class="fsl-note"><a href="https://www.exchangerate-api.com">Rates by ExchangeRate-API</a></p>
   </div>
   <div>
     <div class="fsc-results" id="fxg-results" style="display:none" aria-live="polite">
@@ -2357,23 +2377,28 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   labelFor(dir);
 
-  function loadRate(cb){
-    if (rate){ cb(); return; }
-    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
-      if (j && j.result === 'success' && j.rates && j.rates[code]){
-        rate = j.rates[code];
-        fetchedAt = j.time_last_update_utc || '';
-        FSL.el('fxg-rate-note').textContent = 'Live mid-market rate, updated ' + (fetchedAt || 'today') + '. Banks and transfer apps add their own margin on top of this rate.';
-      }
-      cb();
+  var loading = false;
+  function loadRate(){
+    if (loading) return;
+    loading = true;
+    FSL.set('fxg-rate-note', 'Loading the daily reference rate…');
+    fetch('https://open.er-api.com/v6/latest/USD').then(function(response){
+      if (!response.ok) throw new Error('Rate unavailable');
+      return response.json();
+    }).then(function(j){
+      var value = j && j.result === 'success' && j.rates && j.rates[code];
+      if (!Number.isFinite(value) || value <= 0) throw new Error('Invalid rate');
+      rate = value;
+      fetchedAt = j.time_last_update_utc || '';
+      FSL.set('fxg-rate-note', 'Daily reference rate' + (fetchedAt ? ', updated ' + fetchedAt : '') + '. Your transfer provider sets its own rate and fees.');
+      calc();
     }).catch(function(){
-      FSL.el('fxg-rate-note').textContent = 'Could not load a live rate right now -- please try again in a moment.';
-      cb();
-    });
+      FSL.set('fxg-rate-note', 'Rate unavailable. Select Convert to try again.');
+    }).finally(function(){ loading = false; });
   }
 
   function calc(){
-    if (!rate){ loadRate(calc); return; }
+    if (!rate) return;
     var amt = $('fxg-amount');
     if(!FSL.valid(amt>0,'fxg-err','Enter an amount greater than 0.'))return;
     var result, rateLine, inverseLine;
@@ -2391,10 +2416,10 @@ document.addEventListener('DOMContentLoaded',function(){
     FSL.set('fxg-rate', rateLine);
     FSL.set('fxg-inverse', inverseLine);
     FSL.show('fxg-results','grid');
-    FSL.set('fxg-note','This uses the live mid-market exchange rate. Banks, money-transfer apps and cash counters add their own margin or fee on top, so the amount you actually receive through a specific service will usually be a little lower than this figure -- always check the exact rate your sender shows before confirming a transfer.');
+    FSL.set('fxg-note','This uses the provider’s daily reference rate. Banks, money-transfer apps and cash counters add their own margin or fee on top, so the amount you actually receive through a specific service will usually be a little lower than this figure -- always check the exact rate your sender shows before confirming a transfer.');
   }
 
-  FSL.el('fxg-go').addEventListener('click', calc);
+  FSL.el('fxg-go').addEventListener('click', function(){ if (rate) calc(); else loadRate(); });
   FSL.bind('fs-usdfx', calc);
   FSL.el('fxg-swap-btn').addEventListener('click', function(){
     dir = dir === 'fwd' ? 'rev' : 'fwd';
@@ -2407,7 +2432,7 @@ document.addEventListener('DOMContentLoaded',function(){
       a.style.display = a.getAttribute('data-label').indexOf(q) > -1 ? 'block' : 'none';
     });
   });
-  calc();
+  loadRate();
 });
 </script>
 <?php }
@@ -2476,9 +2501,12 @@ function fs_calc2_hsa_room() { ?>
   <div class="fsc-inputs">
     <?php fsl_select( 'hsa-year', 'Tax year', [ 2027 => '2027', 2026 => '2026' ], 2027 ); ?>
     <?php fsl_select( 'hsa-coverage', 'HDHP coverage type', [ 'self' => 'Self-only', 'family' => 'Family' ], 'self' ); ?>
+    <?php fsl_check( 'hsa-eligible', 'I was HSA-eligible every month with the same coverage type', false ); ?>
+    <p class="fsl-hint"><a href="https://www.irs.gov/publications/p969">Check IRS eligibility</a> if you had Medicare, other coverage or changed coverage. This tool does not apply the last-month rule.</p>
+    <?php fsl_field( 'hsa-allocation', 'Your share of the family base limit ($)', '', [ 'min' => 0, 'step' => 0.01, 'wrap_id' => 'hsa-allocation-wrap', 'hint' => 'If another eligible spouse shares the limit, enter only your agreed share of the base amount. Enter the full family amount only if it is all allocated to you. Leave separate catch-up amounts out.' ] ); ?>
     <?php fsl_check( 'hsa-55', 'I am 55 or older by December 31', false ); ?>
     <?php fsl_field( 'hsa-employer', 'Employer HSA contributions this year ($)', 0, [ 'min' => 0, 'step' => 50, 'hint' => 'Include employer matches and any employer-funded "seed" deposit -- these count against the same annual limit as your own contributions.' ] ); ?>
-    <?php fsl_field( 'hsa-personal', 'Your own contributions this year ($, payroll + direct)', 0, [ 'min' => 0, 'step' => 50, 'hint' => 'Include pre-tax payroll deferrals and any contributions you made directly to the HSA.' ] ); ?>
+    <?php fsl_field( 'hsa-personal', 'Contributions from you and others ($, excluding your employer)', 0, [ 'min' => 0, 'step' => 50, 'hint' => 'Include payroll deferrals, direct contributions and contributions someone else made to your HSA. Count payroll deferrals only once.' ] ); ?>
     <button type="button" class="fsc-btn" id="hsa-go">Calculate</button>
     <p class="fsl-error" id="hsa-err" role="alert" style="display:none"></p>
   </div>
@@ -2486,7 +2514,7 @@ function fs_calc2_hsa_room() { ?>
     <div class="fsc-results" id="hsa-results" style="display:none" aria-live="polite">
       <?php
       fsl_card( 'hsa-limit', 'Your total annual limit', 'primary' );
-      fsl_card( 'hsa-used', 'Already contributed (employer + you)' );
+      fsl_card( 'hsa-used', 'Total contributed so far' );
       fsl_card( 'hsa-room', 'Remaining room to contribute', 'gold' );
       fsl_card( 'hsa-excess', 'Excess contribution (if any)' );
       ?>
@@ -2511,11 +2539,21 @@ document.addEventListener('DOMContentLoaded',function(){
     var employer = $('hsa-employer');
     var personal = $('hsa-personal');
 
-    if(!FSL.valid(employer>=0 && personal>=0, 'hsa-err', 'Enter contribution amounts of 0 or more.')){
-      FSL.el('hsa-results').style.display='none'; return;
+    var family = coverage === 'family';
+    FSL.el('hsa-allocation-wrap').style.display = family ? '' : 'none';
+    FSL.el('hsa-results').style.display = 'none';
+    FSL.set('hsa-note', '');
+    var allocation = FSL.el('hsa-allocation').value;
+    var annualBase = LIMITS[year][coverage];
+    if (!FSL.el('hsa-eligible').checked) {
+      FSL.valid(false, 'hsa-err', 'Confirm full-year HSA eligibility to get an estimate. Use IRS Publication 969 for changes in eligibility.');
+      return;
     }
+    if (!FSL.valid(employer>=0 && personal>=0, 'hsa-err', 'Enter contribution amounts of 0 or more.')) return;
+    if (family && !FSL.valid(allocation !== '' && Number(allocation) >= 0 && Number(allocation) <= annualBase, 'hsa-err',
+      'Enter your agreed share of the ' + M(annualBase) + ' family base limit.')) return;
 
-    var base = LIMITS[year][coverage];
+    var base = family ? Number(allocation) : annualBase;
     var limit = base + (is55 ? CATCHUP_55 : 0);
     var used = employer + personal;
     var room = Math.max(limit - used, 0);
@@ -2533,7 +2571,7 @@ document.addEventListener('DOMContentLoaded',function(){
     } else if (room === 0) {
       note = 'You have used your full ' + year + ' limit of ' + M(limit) + ' (' + (coverage==='family' ? 'family' : 'self-only') + ' coverage' + (is55 ? ', including the $1,000 age-55+ catch-up' : '') + ').';
     } else {
-      note = 'For ' + year + ', the IRS limit for ' + (coverage==='family' ? 'family' : 'self-only') + ' HDHP coverage is ' + M(base) + (is55 ? ', plus a $1,000 catch-up since you are 55 or older, for a total of ' + M(limit) : '') + '. Employer and employee contributions both count toward this same limit. You can still contribute ' + M(room) + ' this year, through your own payroll deferral or a direct deposit, up until the limit or your tax filing deadline (whichever rule applies to that contribution).';
+      note = 'Under these full-year assumptions, your remaining contribution room is ' + M(room) + '. Include employer contributions and avoid counting a payroll contribution twice.';
     }
     FSL.set('hsa-note', note);
   }
