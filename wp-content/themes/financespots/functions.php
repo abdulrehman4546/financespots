@@ -5604,3 +5604,42 @@ add_action( 'init', function () {
     }
     update_option( 'fs_nft_profit_retitle_v1', true );
 }, 61 );
+
+/* One-off: fix 3 SEO titles/descriptions that were truncated mid-sentence
+   (stale values from an earlier content version; the H1/post_title on each
+   page was already correct and complete -- only the saved SEO meta lagged). */
+add_action( 'init', function () {
+    if ( get_option( 'fs_truncated_seo_fix_v1' ) ) return;
+
+    $fixes = [
+        'trump-accounts-explained' => [
+            'title' => 'Trump Account for Kids: Who Qualifies & Limits',
+            'desc'  => 'The Trump account for kids explained: who gets the $1,000 federal deposit, limits, investments, withdrawal rules, how to open one and how it compares with a 529.',
+        ],
+        '2027-401k-ira-limits-explained' => [
+            'title' => '2027 401(k) & IRA Limits Explained: $25,500 Cap',
+            'desc'  => 'The 2027 401(k) limit jumps to $25,500, but the super catch-up window, mandatory Roth rule, and Roth IRA income limits are where most coverage falls short.',
+        ],
+        'medical-debt-credit-report-2026' => [
+            'title' => 'Medical Debt on Your Credit Report in 2026',
+            'desc'  => 'The federal rule banning medical debt from credit reports was vacated in 2025. Here is what still protects you, what does not, and what to do about a collection account.',
+        ],
+    ];
+
+    foreach ( $fixes as $slug => $f ) {
+        $post = get_page_by_path( $slug, OBJECT, 'post' );
+        if ( ! $post ) continue;
+        $title = $f['title'] . ' | FinanceSpots';
+        update_post_meta( $post->ID, 'rank_math_title', $title );
+        update_post_meta( $post->ID, 'rank_math_description', $f['desc'] );
+        update_post_meta( $post->ID, 'rank_math_og_title', $title );
+        update_post_meta( $post->ID, 'rank_math_og_description', $f['desc'] );
+        update_post_meta( $post->ID, 'rank_math_twitter_title', $title );
+        update_post_meta( $post->ID, 'rank_math_twitter_description', $f['desc'] );
+    }
+
+    if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+        \RankMath\Sitemap\Cache::invalidate_storage();
+    }
+    update_option( 'fs_truncated_seo_fix_v1', true );
+}, 62 );
