@@ -5609,11 +5609,11 @@ add_action( 'init', function () {
    (stale values from an earlier content version; the H1/post_title on each
    page was already correct and complete -- only the saved SEO meta lagged). */
 add_action( 'init', function () {
-    if ( get_option( 'fs_truncated_seo_fix_v1' ) ) return;
+    if ( get_option( 'fs_truncated_seo_fix_v2' ) ) return;
 
     $fixes = [
         'trump-accounts-explained' => [
-            'title' => 'Trump Account for Kids: Who Qualifies & Limits',
+            'title' => 'Trump Account for Kids: Eligibility & Limits',
             'desc'  => 'The Trump account for kids explained: who gets the $1,000 federal deposit, limits, investments, withdrawal rules, how to open one and how it compares with a 529.',
         ],
         '2027-401k-ira-limits-explained' => [
@@ -5641,5 +5641,5 @@ add_action( 'init', function () {
     if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
         \RankMath\Sitemap\Cache::invalidate_storage();
     }
-    update_option( 'fs_truncated_seo_fix_v1', true );
+    update_option( 'fs_truncated_seo_fix_v2', true );
 }, 62 );
